@@ -190,6 +190,10 @@ footer{color:var(--sub);font-size:12px;line-height:1.6}
     </div>
     <div class="bar" aria-hidden="true"><i id="tbar"></i></div>
     <div class="hint" id="mstat"></div>
+    <div id="gpuRow" hidden style="display:flex;flex-direction:column;gap:6px">
+      <div class="hint">這支手機目前用「一般模式」辨識（之前 GPU 加速卡住或失敗過）。</div>
+      <button class="big" id="gpuRetry">重試 GPU 加速</button>
+    </div>
     <div class="status" id="tstatus" role="status">請先選擇影片。</div>
     <div class="hint" id="tnote" hidden style="color:var(--bad)"></div>
     <div id="tresult" hidden style="display:flex;flex-direction:column;gap:10px">
@@ -228,11 +232,11 @@ footer{color:var(--sub);font-size:12px;line-height:1.6}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js"></script>
 <script>
-const VERSION='v1.3.1';
+const VERSION='v1.3.3';
 const TF_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
-let lastProg=0,segMs=0,stallArmed=false,runId=0,wlock=null;
+let lastProg=0,segMs=0,stallArmed=false,runId=0,wlock=null,loadingModel=false,asrTrying='',loadGen=0;
 let file=null,dur=0,tS=0,tE=null,outURL=null,outBlob=null,outName='',busy=false,tbusy=false,stopFlag=false;
 let lines=[],txtURL=null;
 
@@ -668,8 +672,13 @@ $('share').onclick=async()=>{
 /* ---------- 逐字稿（Whisper，在手機上執行） ---------- */
 let asr=null,asrKey='',asrDevice='';
 const toTW=(typeof OpenCC!=='undefined')?OpenCC.Converter({from:'cn',to:'tw'}):(s=>s);
+// v1.3.2：載入模型期間標記，給卡住偵測用
 async function loadASR(model,forceWasm){
-  const key=model+(forceWasm?'|wasm':'');
+  loadingModel=true;lastProg=Date.now();
+  try{return await loadASR0(model,forceWasm);}finally{loadingModel=false;}
+}
+async function loadASR0(model,forceWasm){
+  const key=model+(forceWasm?'|wasm':'');const gen=++loadGen;
   if(asr&&asrKey===key)return asr;
   setTStatus('載入語音辨識元件…');
   const T=await import(TF_URL);
@@ -698,14 +707,18 @@ async function loadASR(model,forceWasm){
       if(ad){
         const f16=ad.features&&ad.features.has('shader-f16');
         const enc=(saved&&saved.enc)||(/large/.test(model)?(f16?'fp16':'q4'):(f16?'fp16':'fp32'));
-        asr=await T.pipeline('automatic-speech-recognition',model,{device:'webgpu',dtype:{encoder_model:enc,decoder_model_merged:'q4'},progress_callback:cb});
+        asrTrying='webgpu';
+        const pp=await T.pipeline('automatic-speech-recognition',model,{device:'webgpu',dtype:{encoder_model:enc,decoder_model_merged:'q4'},progress_callback:cb});
+        if(gen!==loadGen)throw new Error('ABANDONED');asr=pp;
         asrDevice='webgpu';remember({device:'webgpu',enc});
       }
-    }catch(e){asr=null;}
+    }catch(e){asr=null;if(e.message==='ABANDONED')throw e;}
   }
   if(!asr){
     try{T.env.backends.onnx.wasm.proxy=true;}catch(e){}
-    asr=await T.pipeline('automatic-speech-recognition',model,{device:'wasm',dtype:'q8',progress_callback:cb});
+    asrTrying='wasm';
+    const pw=await T.pipeline('automatic-speech-recognition',model,{device:'wasm',dtype:'q8',progress_callback:cb});
+    if(gen!==loadGen)throw new Error('ABANDONED');asr=pw;
     asrDevice='wasm';if(!forceWasm)remember({device:'wasm'});
   }
   asrKey=key;return asr;
@@ -883,7 +896,8 @@ function watchdog(id){
     if(document.visibilityState!=='visible')return;
     const idle=Date.now()-lastProg;
     if(stopFlag&&idle>8000){clearInterval(h);rej(new Error('STOPPED'));return;}
-    if(stallArmed&&idle>Math.max(30000,segMs*3)){clearInterval(h);rej(new Error('STALL'));}
+    if(loadingModel&&idle>90000){clearInterval(h);rej(new Error('STALL_LOAD'));return;}
+    if(!loadingModel&&stallArmed&&idle>Math.max(30000,segMs*3)){clearInterval(h);rej(new Error('STALL'));}
   },2000);});
   p.stop=()=>clearInterval(h);
   return p;
@@ -903,7 +917,7 @@ async function startTranscribe(resume){
   const model=$('model').value,lang=$('lang').value;
   asrSig={name:file.name,size:file.size};asrRange=[tS,tE];asrModel=model;asrLang=lang;asrPos=from||tS;resumeFrom=from;
   await wake();const t0=performance.now();keepAlive(true);
-  segMs=0;stallArmed=false;lastProg=Date.now();$('tnote').hidden=true;
+  segMs=0;stallArmed=false;lastProg=Date.now();$('tnote').hidden=true;gpuUI();
   try{
     let force=false,retry=0;
     for(;;){
@@ -912,12 +926,15 @@ async function startTranscribe(resume){
       catch(e){
         wd.stop();runId++;
         if(e.message==='STOPPED')break;
-        const stall=e.message==='STALL',gpuFail=asrDevice==='webgpu'&&!ERR[e.message];
+        const loadStall=e.message==='STALL_LOAD',stall=loadStall||e.message==='STALL',gpuFail=asrDevice==='webgpu'&&!ERR[e.message];
         if(stopFlag||!(stall||gpuFail)||retry>=3)throw e;
         retry++;force=true;segMs=0;stallArmed=false;lastProg=Date.now();
-        if(stall){asr=null;asrKey='';}
+        if(stall){asr=null;asrKey='';loadGen++;}
+        // GPU 載入模型卡住：記住這支手機改用一般模式，之後不再卡在同一步
+        if(loadStall&&asrTrying==='webgpu')try{localStorage.setItem('audiotool_asrcfg_'+model,JSON.stringify({device:'wasm'}));}catch(e){}
         resumeFrom=asrPos;saveLast();
-        setTStatus((stall?'辨識卡住了':'GPU 加速失敗')+'，改用一般模式從 '+fmtTs(asrPos)+' 接著做…');
+        setTStatus(loadStall?(asrTrying==='webgpu'?'GPU 載入模型卡住，改用一般模式重新載入（這支手機之後都用一般模式）…':'載入模型卡住，重新載入…'):
+          ((stall?'辨識卡住了':'GPU 加速失敗')+'，改用一般模式從 '+fmtTs(asrPos)+' 接著做…'));
         await new Promise(r=>setTimeout(r,500));
       }
     }
@@ -930,7 +947,7 @@ async function startTranscribe(resume){
       ('逐字稿失敗：'+(e.message||e)+'。請確認網路（第一次要下載模型），或縮短範圍再試。'))+(e.detail?'（代碼：'+e.detail+'）':''),'err');
   }finally{
     tbusy=false;$('tgo').disabled=!file;$('tstop').hidden=true;$('lang').disabled=$('model').disabled=false;updTrim();
-    unwake();runId++;stallArmed=false;
+    unwake();runId++;stallArmed=false;gpuUI();
     keepAlive(false);
   }
 }
@@ -1041,6 +1058,20 @@ async function modelStatus(){
   $('mstat').textContent='模型：'+(list.length?'已存在手機（'+list.join('、')+'）':'尚未下載')+'　已用空間 '+mb+' MB　'+(persisted?'永久保存 ✓':'未設永久保存（Chrome 可能在空間不足時清掉）');
 }
 modelStatus();
+/* v1.3.3：重試 GPU 加速（清掉「這支手機改用一般模式」的記錄） */
+function gpuUI(){
+  let c=null;try{c=JSON.parse(localStorage.getItem('audiotool_asrcfg_'+$('model').value)||'null');}catch(e){}
+  const show=!!(navigator.gpu&&c&&c.device==='wasm');
+  const r=$('gpuRow');r.hidden=!show;r.style.display=show?'flex':'none';$('gpuRetry').disabled=tbusy;
+}
+$('model').addEventListener('change',gpuUI);
+$('gpuRetry').onclick=()=>{
+  if(tbusy)return;
+  try{localStorage.removeItem('audiotool_asrcfg_'+$('model').value);}catch(e){}
+  asr=null;asrKey='';gpuUI();
+  setTStatus('已改回優先用 GPU 加速。下次按「產生逐字稿」會先試 GPU；如果又卡在「模型準備中」，90 秒後會自動改回一般模式。','ok');
+};
+gpuUI();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
