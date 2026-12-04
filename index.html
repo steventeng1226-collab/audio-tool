@@ -191,6 +191,7 @@ footer{color:var(--sub);font-size:12px;line-height:1.6}
     <div class="bar" aria-hidden="true"><i id="tbar"></i></div>
     <div class="hint" id="mstat"></div>
     <div class="status" id="tstatus" role="status">請先選擇影片。</div>
+    <div class="hint" id="tnote" hidden style="color:var(--bad)"></div>
     <div id="tresult" hidden style="display:flex;flex-direction:column;gap:10px">
       <label class="check"><input type="checkbox" id="showTime" checked>顯示時間</label>
       <textarea id="ttext" aria-label="逐字稿內容"></textarea>
@@ -227,10 +228,11 @@ footer{color:var(--sub);font-size:12px;line-height:1.6}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js"></script>
 <script>
-const VERSION='v1.3.0';
+const VERSION='v1.3.1';
 const TF_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
+let lastProg=0,segMs=0,stallArmed=false,runId=0,wlock=null;
 let file=null,dur=0,tS=0,tE=null,outURL=null,outBlob=null,outName='',busy=false,tbusy=false,stopFlag=false;
 let lines=[],txtURL=null;
 
@@ -244,7 +246,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 function setStatus(t,cls){const e=$('status');e.textContent=t;e.className='status'+(cls?' '+cls:'');}
 function setBar(p){$('bar').style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%';}
 function setTStatus(t,cls){const e=$('tstatus');e.textContent=t;e.className='status'+(cls?' '+cls:'');}
-function setTBar(p){$('tbar').style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%';}
+function setTBar(p){lastProg=Date.now();$('tbar').style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%';}
 function fmt(){return document.querySelector('input[name=fmt]:checked').value;}
 function rangeEnd(){return tE==null?null:tE;}
 function trimMsg(t,cls){const e=$('trimMsg');e.textContent=t;e.className=cls||'';}
@@ -605,12 +607,23 @@ const ERR={
   DECODE:'手機無法解碼這個影片的聲音，請換一個檔案試試。',
   EMPTY:'選的範圍裡沒有聲音，請檢查開始和結束時間。',
 };
-async function wake(){try{return await navigator.wakeLock.request('screen');}catch(e){return null;}}
+async function wake(){try{wlock=await navigator.wakeLock.request('screen');}catch(e){wlock=null;}return wlock;}
+function unwake(){if(wlock)try{wlock.release();}catch(e){}wlock=null;}
+// v1.3.1：切到別的 App 回來時，重新要求螢幕恆亮、重新播背景聲音；辨識中則開始偵測是否卡住
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  if(busy||tbusy){if(!wlock||wlock.released)wake();}
+  if(tbusy){
+    keepAlive(true);
+    lastProg=Date.now();stallArmed=true;
+    const n=$('tnote');n.textContent='辨識期間請留在這個畫面，切到別的 App 手機會暫停辨識。若卡住會自動接著做。';n.hidden=false;
+  }
+});
 
 $('go').onclick=async()=>{
   if(!file||busy)return;
   busy=true;$('go').disabled=true;$('result').hidden=true;setBar(0);updTrim();
-  const lock=await wake();
+  await wake();
   const base='音檔_'+fileStamp(file);
   const suffix=(tS>0||tE!=null)?'_'+fmtT(tS).replace(/[:.]/g,'')+'-'+fmtT(tE==null?dur:tE).replace(/[:.]/g,''):'';
   const t0=performance.now();
@@ -645,7 +658,7 @@ $('go').onclick=async()=>{
   }catch(e){
     setBar(0);
     setStatus(e.message==='LIB'?'轉檔元件沒有載入，請確認網路後重新整理頁面。':(ERR[e.message]||('轉檔失敗：'+(e.message||e)+'。影片太大時手機記憶體可能不夠，可以縮短範圍或改用 AAC。'))+(e.detail?'（代碼：'+e.detail+'）':''),'err');
-  }finally{busy=false;$('go').disabled=!file;updTrim();if(lock)try{lock.release();}catch(e){}}
+  }finally{busy=false;$('go').disabled=!file;updTrim();unwake();}
 };
 $('share').onclick=async()=>{
   try{await navigator.share({files:[new File([outBlob],outName,{type:outBlob.type})],title:outName});}
@@ -665,6 +678,7 @@ async function loadASR(model,forceWasm){
   let cached=false;
   try{const c=await caches.open('transformers-cache');const ks=await c.keys();cached=ks.some(r=>r.url.includes(model+'/')&&/\.onnx/.test(r.url));}catch(e){}
   const cb=p=>{
+    lastProg=Date.now();
     if(p.status==='progress'&&p.total){files[p.file]=[p.loaded,p.total];
       let a=0,b=0;for(const k in files){a+=files[k][0];b+=files[k][1];}
       const pct=Math.round(a/b*100);
@@ -800,8 +814,9 @@ function isHallucination(t){
 // 重複字串（例如「便便便便…」）壓縮成最多 3 次
 function collapseRepeats(t){return t.replace(/(.{1,6}?)\1{3,}/g,'$1$1$1');}
 function isRepetitive(t){const c=collapseRepeats(t);return t.length>20&&c.length<t.length*0.6;}
-async function runASR(model,lang,forceWasm){
-  const pipe=await loadASR(model,forceWasm);
+async function runASR(model,lang,forceWasm,id){
+  const alive=()=>{if(id!==runId)throw new Error('ABANDONED');};
+  const pipe=await loadASR(model,forceWasm);alive();
   const RATE=16000,WIN=30*RATE,total=Math.max(1,(tE==null?dur:tE)-tS);
   const enh=$('enh').checked;
   const opts={task:'transcribe',return_timestamps:true};if(lang)opts.language=lang;
@@ -822,10 +837,10 @@ async function runASR(model,lang,forceWasm){
       base+=cur/RATE;cur=0;buf=m;
     }
   };
-  const run=async(x,extra)=>{const r=await pipe(x,extra?{...opts,...extra}:opts);return r||{};};
+  const run=async(x,extra)=>{const s0=Date.now();const r=await pipe(x,extra?{...opts,...extra}:opts);alive();segMs=Math.max(segMs,Date.now()-s0);lastProg=Date.now();stallArmed=false;return r||{};};
   setTStatus('讀取聲音中…');
   while(!stopFlag){
-    await fill();
+    await fill();alive();
     const avail=buf.length-cur;
     if(avail<RATE*0.5)break;
     const n=Math.min(WIN,avail),isLast=ended&&cur+n>=buf.length;
@@ -860,6 +875,19 @@ async function runASR(model,lang,forceWasm){
   }
 }
 
+// v1.3.1：卡住偵測。回到畫面後若一直沒有進度，就判定卡住
+function watchdog(id){
+  let h;
+  const p=new Promise((_,rej)=>{h=setInterval(()=>{
+    if(id!==runId){clearInterval(h);return;}
+    if(document.visibilityState!=='visible')return;
+    const idle=Date.now()-lastProg;
+    if(stopFlag&&idle>8000){clearInterval(h);rej(new Error('STOPPED'));return;}
+    if(stallArmed&&idle>Math.max(30000,segMs*3)){clearInterval(h);rej(new Error('STALL'));}
+  },2000);});
+  p.stop=()=>clearInterval(h);
+  return p;
+}
 async function startTranscribe(resume){
   if(!file||tbusy)return;
   let from=null;
@@ -874,12 +902,24 @@ async function startTranscribe(resume){
   tDone=false;restored=null;renderT();$('tresult').hidden=!lines.length;setTBar(0);
   const model=$('model').value,lang=$('lang').value;
   asrSig={name:file.name,size:file.size};asrRange=[tS,tE];asrModel=model;asrLang=lang;asrPos=from||tS;resumeFrom=from;
-  const lock=await wake();const t0=performance.now();keepAlive(true);
+  await wake();const t0=performance.now();keepAlive(true);
+  segMs=0;stallArmed=false;lastProg=Date.now();$('tnote').hidden=true;
   try{
-    try{await runASR(model,lang,false);}
-    catch(e){
-      if(asrDevice==='webgpu'&&!lines.length&&!ERR[e.message]){setTStatus('GPU 加速失敗，改用一般模式重試…');await runASR(model,lang,true);}
-      else throw e;
+    let force=false,retry=0;
+    for(;;){
+      const id=++runId,wd=watchdog(id);
+      try{await Promise.race([runASR(model,lang,force,id),wd]);wd.stop();break;}
+      catch(e){
+        wd.stop();runId++;
+        if(e.message==='STOPPED')break;
+        const stall=e.message==='STALL',gpuFail=asrDevice==='webgpu'&&!ERR[e.message];
+        if(stopFlag||!(stall||gpuFail)||retry>=3)throw e;
+        retry++;force=true;segMs=0;stallArmed=false;lastProg=Date.now();
+        if(stall){asr=null;asrKey='';}
+        resumeFrom=asrPos;saveLast();
+        setTStatus((stall?'辨識卡住了':'GPU 加速失敗')+'，改用一般模式從 '+fmtTs(asrPos)+' 接著做…');
+        await new Promise(r=>setTimeout(r,500));
+      }
     }
     modelStatus();setTBar(1);tDone=!stopFlag;if(tDone)asrPos=0;saveLast();
     const secs=Math.round((performance.now()-t0)/1000);
@@ -890,7 +930,7 @@ async function startTranscribe(resume){
       ('逐字稿失敗：'+(e.message||e)+'。請確認網路（第一次要下載模型），或縮短範圍再試。'))+(e.detail?'（代碼：'+e.detail+'）':''),'err');
   }finally{
     tbusy=false;$('tgo').disabled=!file;$('tstop').hidden=true;$('lang').disabled=$('model').disabled=false;updTrim();
-    if(lock)try{lock.release();}catch(e){}
+    unwake();runId++;stallArmed=false;
     keepAlive(false);
   }
 }
@@ -906,15 +946,15 @@ function keepAlive(on){
         const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));};
         w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
         v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
-        for(let i=0;i<n;i++)v.setInt16(44+i*2,(Math.random()*4-2)|0,true); // 極小雜訊，聽不到
-        kaAudio=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));kaAudio.loop=true;kaAudio.volume=0.01;
+        for(let i=0;i<n;i++)v.setInt16(44+i*2,(Math.random()*16-8)|0,true); // 極小雜訊（約 -72 dB），聽不到
+        kaAudio=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));kaAudio.loop=true;kaAudio.volume=1;
       }
       kaAudio.play().catch(()=>{});
       if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'逐字稿辨識中…',artist:'影片轉音檔'});
     }else if(kaAudio){kaAudio.pause();}
   }catch(e){}
 }
-$('tstop').onclick=()=>{stopFlag=true;tDone=false;$('tstop').disabled=true;setTStatus('正在停止（目前這一段辨識完就停）…');};
+$('tstop').onclick=()=>{stopFlag=true;tDone=false;$('tstop').disabled=true;setTStatus('正在停止（目前這一段辨識完就停）…');lastProg=Date.now();};
 
 const GLOSS_KEY='audiotool_gloss';
 try{$('gloss').value=localStorage.getItem(GLOSS_KEY)||'';}catch(e){}
