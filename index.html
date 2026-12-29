@@ -12,95 +12,116 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: one narrow column of numbered steps (pick → trim → format → audio → transcript), sized for one-hand phone use */
+/* 版面：1 選檔 → 2 逐字稿，其他功能收合在下面；單手直式操作 */
 :root{
-  --bg:#f3f1ec; --panel:#ffffff; --ink:#111214; --sub:#3b3d42; --line:#cfcbc1;
-  --accent:#b8470b; --accent-ink:#ffffff; --accent-soft:#f6e3d6; --ok:#17733a; --bad:#b3261e;
+  --bg:#f3f1ec; --panel:#ffffff; --ink:#111214; --sub:#2f3136; --line:#c4bfb3;
+  --accent:#b8470b; --accent-ink:#ffffff; --accent-soft:#f8e6da; --ok:#14682f; --bad:#b3261e;
   --f-body:"Noto Sans TC",system-ui,-apple-system,"Microsoft JhengHei",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#14161a; --panel:#1e2127; --ink:#f4f2ee; --sub:#cdd0d6; --line:#3a3f48;
-  --accent:#ff8a3d; --accent-ink:#1a0d03; --accent-soft:#3a2416; --ok:#5fd38b; --bad:#ff7b72; color-scheme:dark}}
+  --bg:#14161a; --panel:#1e2127; --ink:#f7f5f1; --sub:#dde0e5; --line:#4a505a;
+  --accent:#ff8a3d; --accent-ink:#1a0d03; --accent-soft:#3a2416; --ok:#6fdc98; --bad:#ff8f87; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#14161a; --panel:#1e2127; --ink:#f4f2ee; --sub:#cdd0d6; --line:#3a3f48;
-  --accent:#ff8a3d; --accent-ink:#1a0d03; --accent-soft:#3a2416; --ok:#5fd38b; --bad:#ff7b72; color-scheme:dark}
+  --bg:#14161a; --panel:#1e2127; --ink:#f7f5f1; --sub:#dde0e5; --line:#4a505a;
+  --accent:#ff8a3d; --accent-ink:#1a0d03; --accent-soft:#3a2416; --ok:#6fdc98; --bad:#ff8f87; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--ink)}
-body{margin:0;font:400 15px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.6 var(--f-body);-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
 .wrap{max-width:560px;margin:0 auto;padding-block:max(12px,env(safe-area-inset-top,0px)) 32px;
   padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:10px}
 header{display:flex;align-items:center;gap:10px;padding-block:2px}
-.logo{width:38px;height:38px;flex:none;border-radius:10px}
-.htext{display:flex;flex-direction:column;gap:0;min-width:0}
-h1{margin:0;font-size:19px;font-weight:900;letter-spacing:.02em;line-height:1.3;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.ver{font:700 11px var(--f-mono);color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:0 5px}
-.tag{margin:0;color:var(--sub);font-size:12.5px}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;min-width:0}
-.step h2{margin:0;font-size:15.5px;font-weight:900;display:flex;align-items:center;gap:8px}
-.num{font:700 12px var(--f-mono);width:21px;height:21px;border-radius:50%;display:inline-grid;place-items:center;background:var(--ink);color:var(--bg);flex:none}
-.hint{margin:0;color:var(--sub);font-size:13px;line-height:1.5}
-button,.btn{font:700 15px var(--f-body);border-radius:10px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);text-decoration:none;
-  min-height:44px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
-button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.logo{width:42px;height:42px;flex:none;border-radius:11px}
+.htext{display:flex;flex-direction:column;min-width:0}
+h1{margin:0;font-size:20px;font-weight:900;letter-spacing:.02em;line-height:1.3;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ver{font:700 13px var(--f-mono);color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.tag{margin:0;color:var(--sub);font-size:14.5px;line-height:1.45}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0;scroll-margin-top:8px}
+section.step,.in{display:flex;flex-direction:column;gap:10px;min-width:0}
+.step h2{margin:0;font-size:17.5px;font-weight:900;display:flex;align-items:center;gap:8px}
+.num{font:700 14px var(--f-mono);width:25px;height:25px;border-radius:50%;display:inline-grid;place-items:center;background:var(--ink);color:var(--bg);flex:none}
+.hint{margin:0;color:var(--sub);font-size:15px;line-height:1.55}
+button,.btn{font:700 16px var(--f-body);border-radius:10px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);text-decoration:none;
+  min-height:48px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .opt input:focus-visible+label,.pick input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
-button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled,.pick input:disabled+label{opacity:.45;cursor:not-allowed}
 .primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.big{width:100%;min-height:46px;font-size:16px}
+.big{width:100%;min-height:54px;font-size:18px}
+/* 檔案區 */
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.area{flex-direction:column;gap:3px;min-height:80px;border:2px solid var(--accent);background:var(--accent-soft);font-size:18px;font-weight:900;border-radius:12px}
+.area svg{width:28px;height:28px}
+.area[aria-expanded=true]{background:var(--accent);color:var(--accent-ink)}
+.panel{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.panel ol{margin:0;padding-left:1.5em;font-size:15.5px;line-height:1.7}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:var(--sub);font-weight:700}
+.link{min-height:40px;padding:4px 12px;font-size:15px;flex:none}
+.fitem{width:100%;flex-direction:column;align-items:stretch;gap:1px;min-height:62px;text-align:left;border-color:var(--line);padding:8px 12px;line-height:1.45}
+.fitem .f1{font-size:17px;font-weight:700}
+.fitem .f2{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:500;color:var(--sub)}
+.fitem .f2 span:first-child{word-break:break-all;min-width:0}
+.fitem .f2 span:last-child{flex:none}
+.fitem.on{border-color:var(--accent);background:var(--accent-soft)}
 .pick{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pick .big{font-size:14.5px;padding:6px 8px}
+.pick .btn{font-size:15.5px;padding:6px 6px}
 .pick input{position:absolute;width:1px;height:1px;opacity:0}
-.fileinfo{font-size:14px;word-break:break-all}
-.fileinfo b{font-weight:700}
-.meta{font:500 12px var(--f-mono);color:var(--sub)}
+.fileinfo:empty{display:none}
+.fileinfo b{font-weight:700;font-size:16.5px;word-break:break-all}
+.meta{font:500 15px var(--f-mono);color:var(--sub)}
 video{width:100%;max-height:200px;border-radius:8px;background:#000;display:block}
+audio{width:100%;height:50px;display:block}
+/* 收合的功能 */
+summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:900;min-height:34px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;flex:none;margin:0 4px 4px 2px;border-right:2.5px solid var(--sub);border-bottom:2.5px solid var(--sub);transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0 2px}
+.sst{margin-left:auto;font-size:15px;font-weight:700;color:var(--sub);text-align:right}
+.sst.on{color:var(--ok)} .sst.set{color:var(--accent)}
+details>.in{padding-top:10px}
+.mini summary{font-size:15.5px;font-weight:700}
+.mini summary::after{margin-left:auto}
 .trim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.trow{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.trow .lab{font-weight:700;font-size:12.5px;color:var(--sub)}
-.time{font:700 17px var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:.02em;width:100%;min-width:0;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:4px 8px}
-.time:focus{outline:2px solid var(--accent);outline-offset:1px}
-#trimMsg{font-size:13px;font-weight:700;min-height:1.4em;flex:1 1 100%}
+.trow{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.lab,.field label{font-weight:700;font-size:15px;color:var(--sub)}
+.time{font:700 18px var(--f-mono);font-variant-numeric:tabular-nums;width:100%;min-width:0;min-height:42px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:4px 8px}
+#trimMsg{font-size:15px;font-weight:700}
+#trimMsg:empty{display:none}
 #trimMsg.err{color:var(--bad)} #trimMsg.ok{color:var(--ok)}
-.trow button{min-height:36px;font-size:13.5px;padding:4px 8px}
-.trim .row{grid-column:1 / -1;align-items:center}
-.span{font:700 12.5px var(--f-mono);color:var(--sub);align-self:center}
-.small{min-height:36px;font-size:13.5px;padding:4px 10px;flex:0 0 auto}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trow button{min-height:42px;font-size:15.5px;padding:4px 8px}
+.opts,.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opt{position:relative}
 .opt input{position:absolute;opacity:0;inset:0}
-.opt label{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;height:100%}
-.opt label strong{font-size:14.5px;font-weight:900}
-.opt label span{font-size:12px;color:var(--sub);line-height:1.45}
+.opt label{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;height:100%}
+.opt label strong{font-size:16px;font-weight:900}
+.opt label span{font-size:14.5px;color:var(--sub);line-height:1.45}
 .opt input:checked+label{border-color:var(--accent);background:var(--accent-soft)}
-.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sub .opt label{padding:7px 10px}
-.sub .opt label strong{font-size:13.5px}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
-.status{font-size:13.5px;font-weight:700;min-height:1.5em}
+.status{font-size:16px;font-weight:700;line-height:1.5}
 .status.err{color:var(--bad)} .status.ok{color:var(--ok)}
-audio{width:100%;height:40px}
+.eta{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.eta:empty,.status:empty,.hint:empty{display:none}
+.warn{color:var(--bad);font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1 1 120px}
-.outname{font:700 12.5px var(--f-mono);word-break:break-all}
-.field{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}
-.field label{font-weight:700;font-size:12.5px;color:var(--sub)}
-#tresult .field{flex:none}
+.outname{font:700 14.5px var(--f-mono);word-break:break-all}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 120px;min-width:0}
+.in>.field{flex:none}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.row3>*{font-size:14px;padding:6px 4px}
-.gs-sum{font-size:15.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:8px}
-.gs-state{font:700 11.5px var(--f-body);color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-.gs-state.on{color:var(--ok);border-color:var(--ok)}
-#gsUrl{font:500 13px var(--f-mono);min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 10px;width:100%}
-#tname{font:500 14px var(--f-body);min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 10px;width:100%}
-select{font:700 14.5px var(--f-body);min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 8px;width:100%}
-.check{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;cursor:pointer}
-.check input{width:18px;height:18px;accent-color:var(--accent)}
-textarea{width:100%;min-height:220px;resize:vertical;font:400 15px/1.7 var(--f-body);color:var(--ink);background:var(--bg);
+.row3>*{font-size:15.5px;padding:6px 4px;line-height:1.3}
+input[type=text],input[type=url]:not(.time),select{min-height:48px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 10px;width:100%}
+#gloss{min-height:170px} #gsUrl{font:500 14.5px var(--f-mono)} #tname{font:500 16px var(--f-body)}
+select{font:700 16px var(--f-body)}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;cursor:pointer;min-height:36px}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+textarea{width:100%;min-height:260px;resize:vertical;font:400 17px/1.75 var(--f-body);color:var(--ink);background:var(--bg);
   border:1.5px solid var(--line);border-radius:8px;padding:10px}
-footer{color:var(--sub);font-size:12px;line-height:1.6}
+textarea.sm{min-height:96px;font-size:16px;line-height:1.6}
+footer{color:var(--sub);font-size:14.5px;line-height:1.6}
+@media (max-width:350px){.row3{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -113,55 +134,125 @@ footer{color:var(--sub);font-size:12px;line-height:1.6}
       <g fill="#f4f2ee"><rect x="300" y="196" width="28" height="120" rx="14"/><rect x="344" y="146" width="28" height="220" rx="14"/><rect x="388" y="216" width="28" height="80" rx="14"/></g>
     </svg>
     <div class="htext">
-      <h1>影片轉音檔 <span class="ver" id="ver">v1.3.0</span></h1>
-      <p class="tag">支援 MP4、MOV、WebM、MKV 等手機常見格式。</p>
+      <h1>影片轉音檔 <span class="ver" id="ver"></span></h1>
+      <p class="tag">影片、錄音 → 逐字稿和音檔</p>
     </div>
   </header>
 
-  <section class="step" aria-labelledby="s1">
-    <h2 id="s1"><span class="num">1</span>選擇影片</h2>
+  <section class="step" id="s1" aria-labelledby="h1a">
+    <h2 id="h1a"><span class="num">1</span>選擇影片或錄音</h2>
+    <div class="areas">
+      <button class="area" id="arRec" aria-expanded="false" aria-controls="arPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>三星錄音</button>
+      <button class="area" id="arScr" aria-expanded="false" aria-controls="arPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>螢幕錄影</button>
+    </div>
+    <div class="panel" id="arPanel" hidden></div>
     <div class="pick">
       <input type="file" id="file" accept="video/*">
-      <label for="file" class="btn primary big" id="pickBtn">從相簿選影片</label>
+      <label for="file" class="btn" id="pickBtn">從相簿選影片</label>
       <input type="file" id="file2">
-      <label for="file2" class="btn big" id="pickBtn2">從「我的檔案」選</label>
+      <label for="file2" class="btn" id="pickBtn2">從「我的檔案」選</label>
     </div>
-    <div class="fileinfo" id="fileinfo"><p class="hint">微信聊天裡的影片：點開影片 → 長按 →「保存視頻」，存到手機後再從這裡選。</p></div>
+    <div class="fileinfo" id="fileinfo"></div>
     <video id="vid" controls playsinline preload="metadata" hidden></video>
+    <audio id="audp" controls preload="metadata" hidden></audio>
   </section>
 
-  <section class="step" aria-labelledby="s2">
-    <h2 id="s2"><span class="num">2</span>擷取範圍（可略過）</h2>
-    <p class="hint">直接輸入數字：0130 = 1分30秒、4500 = 45分、10500 = 1小時5分；或把影片播放／拖到想要的位置再按「設為目前」。不設就是整段。音檔和逐字稿都用這個範圍。</p>
-    <div class="trim">
-      <div class="trow"><span class="lab">開始</span><input class="time" id="tStart" type="text" inputmode="numeric" value="00:00.0" aria-label="開始時間" autocomplete="off"><button id="setStart" disabled>設為目前</button></div>
-      <div class="trow"><span class="lab">結束</span><input class="time" id="tEnd" type="text" inputmode="numeric" value="--:--.-" aria-label="結束時間" autocomplete="off"><button id="setEnd" disabled>設為目前</button></div>
-      <div class="row"><span class="span" id="tSpan">長度：整段</span><button class="small" id="clearTrim" disabled>清除範圍</button></div>
+  <section class="step" id="s2" aria-labelledby="h2a">
+    <h2 id="h2a"><span class="num">2</span>逐字稿</h2>
+    <div class="row">
+      <div class="field"><label for="lang">語言</label>
+        <select id="lang"><option value="chinese">中文</option><option value="english">English</option><option value="">自動判斷</option></select></div>
+      <div class="field"><label for="model">模式</label>
+        <select id="model"></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="enhAsr">加強人聲（背景很吵時再打開）</label>
+    <p class="hint" id="rangeNote"></p>
+    <button class="primary big" id="tresume" hidden>接著做</button>
+    <button class="primary big" id="tgo" disabled>產生逐字稿</button>
+    <button class="big" id="tstop" hidden>停止</button>
+    <div class="bar" aria-hidden="true"><i id="tbar"></i></div>
+    <div class="status" id="tstatus" role="status">請先選擇影片或錄音。</div>
+    <div class="eta" id="teta"></div>
+    <p class="hint warn" id="tnote" hidden></p>
+    <div class="in" id="gpuRow" hidden>
+      <p class="hint" id="gpuTxt"></p>
+      <button id="gpuRetry">重試 GPU 加速</button>
+    </div>
+    <p class="hint" id="mstat"></p>
+    <div class="in" id="tresult" hidden>
+      <label class="check"><input type="checkbox" id="showTime" checked>顯示時間</label>
+      <textarea id="ttext" aria-label="逐字稿內容"></textarea>
+      <div class="field"><label for="tname">檔名（可修改）</label>
+        <input id="tname" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="row3">
+        <button class="primary" id="copy">複製全部</button>
+        <button id="tsheet">備份到試算表</button>
+        <button id="tdl">下載 .txt</button>
+      </div>
+      <div class="row">
+        <button id="copyFix">複製＋校正指令（給 ChatGPT）</button>
+        <button id="tshare">分享到 LINE／微信…</button>
+      </div>
+    </div>
+  </section>
+
+  <details class="step" id="histBox">
+    <summary>逐字稿紀錄<span class="sst" id="histSt">0 份</span></summary>
+    <div class="in">
+      <p class="hint">保留最近 10 份，點一下就能打開；超過會自動刪掉最舊的。</p>
+      <div class="in" id="histList"></div>
+    </div>
+  </details>
+
+  <details class="step" id="glossBox">
+    <summary>常用詞清單<span class="sst" id="glossSt"></span></summary>
+    <div class="in">
+      <p class="hint">人名、站別、術語，一行一個，或用「、」隔開。中文新引擎會拿清單去比對聲音，把聽錯的換回來；「複製＋校正指令」也會一起給 ChatGPT。</p>
+      <textarea class="sm" id="gloss" aria-label="常用詞清單" spellcheck="false" placeholder="例如：測包站、外檢機、CAPEX、lead time"></textarea>
+      <p class="hint">改了會自動存好，下次產生逐字稿時生效。只放真的常講的詞，三個字以上最準；太多、太短的詞偶爾會換錯。清單只存在這支手機。</p>
+    </div>
+  </details>
+
+  <details class="step" id="fixBox">
+    <summary>錯字對照表<span class="sst" id="fixSt"></span></summary>
+    <div class="in">
+      <p class="hint">辨識完自動替換。一行一條，寫成「錯字=正確字」；有好幾種錯法就用「、」隔開。太短的詞會誤改，例如「車包」會改到「汽車包含」，寫「車包站」比較安全。</p>
+      <textarea class="sm" id="fixTab" aria-label="錯字對照表" spellcheck="false"></textarea>
+      <div class="status" id="fixMsg"></div>
+    </div>
+  </details>
+
+  <details class="step" id="rangeBox">
+    <summary>擷取範圍（可略過）<span class="sst" id="tSpan">整段</span></summary>
+    <div class="in">
+      <p class="hint">直接輸入數字：0130 = 1分30秒、4500 = 45分、10500 = 1小時5分；或把影片播放到想要的位置再按「設為目前」。逐字稿和音檔都用這個範圍。</p>
+      <div class="trim">
+        <div class="trow"><span class="lab">開始</span><input class="time" id="tStart" type="text" inputmode="numeric" value="00:00.0" aria-label="開始時間" autocomplete="off"><button id="setStart" disabled>設為目前</button></div>
+        <div class="trow"><span class="lab">結束</span><input class="time" id="tEnd" type="text" inputmode="numeric" value="--:--.-" aria-label="結束時間" autocomplete="off"><button id="setEnd" disabled>設為目前</button></div>
+      </div>
       <div id="trimMsg" role="status"></div>
+      <button id="clearTrim" disabled>清除範圍</button>
     </div>
-    <label class="check"><input type="checkbox" id="enh" checked>加強人聲（去背景雜音、小聲自動放大）</label>
-    <p class="hint">用在逐字稿和 MP3。選「原音質 AAC」時不處理，保持原音。</p>
-  </section>
+  </details>
 
-  <section class="step" aria-labelledby="s3">
-    <h2 id="s3"><span class="num">3</span>音檔格式</h2>
-    <div class="opts">
-      <div class="opt"><input type="radio" name="fmt" id="fmtAac" value="aac" checked><label for="fmtAac"><strong>原音質 AAC（推薦）</strong><span>直接取出影片裡的聲音，不重新壓縮。最快，長影片也可以。</span></label></div>
-      <div class="opt"><input type="radio" name="fmt" id="fmtMp3" value="mp3"><label for="fmtMp3"><strong>MP3</strong><span>每台裝置都能播。需要重新編碼，比較慢。</span></label></div>
-    </div>
-    <div class="sub" id="mp3opts" hidden>
-      <div class="opt"><input type="radio" name="q" id="q128" value="128s" checked><label for="q128"><strong>128k 立體聲</strong><span>音樂、一般用途</span></label></div>
-      <div class="opt"><input type="radio" name="q" id="q64" value="64m"><label for="q64"><strong>64k 單聲道</strong><span>人聲、聽力練習，檔案小</span></label></div>
-    </div>
-  </section>
-
-  <section class="step" aria-labelledby="s4">
-    <h2 id="s4"><span class="num">4</span>擷取音檔</h2>
-    <button class="primary big" id="go" disabled>開始擷取</button>
-    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-    <div class="status" id="status" role="status">請先選擇影片。</div>
-    <div id="result" hidden>
-      <div style="display:flex;flex-direction:column;gap:10px">
+  <details class="step" id="audBox">
+    <summary>擷取音檔<span class="sst" id="fmtSt">AAC</span></summary>
+    <div class="in">
+      <div class="opts">
+        <div class="opt"><input type="radio" name="fmt" id="fmtAac" value="aac" checked><label for="fmtAac"><strong>原音質 AAC（推薦）</strong><span>直接取出聲音，不重新壓縮，最快。</span></label></div>
+        <div class="opt"><input type="radio" name="fmt" id="fmtMp3" value="mp3"><label for="fmtMp3"><strong>MP3</strong><span>每台裝置都能播，要重新編碼，比較慢。</span></label></div>
+      </div>
+      <div class="in" id="mp3opts" hidden>
+        <div class="sub">
+          <div class="opt"><input type="radio" name="q" id="q128" value="128s" checked><label for="q128"><strong>128k 立體聲</strong><span>音樂、一般用途</span></label></div>
+          <div class="opt"><input type="radio" name="q" id="q64" value="64m"><label for="q64"><strong>64k 單聲道</strong><span>人聲、聽力練習，檔案小</span></label></div>
+        </div>
+        <label class="check"><input type="checkbox" id="enh" checked>加強人聲（去背景雜音、小聲放大）</label>
+      </div>
+      <button class="primary big" id="go" disabled>開始擷取</button>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <div class="status" id="status" role="status">請先選擇影片或錄音。</div>
+      <div class="in" id="result" hidden>
         <audio id="aud" controls></audio>
         <div class="outname" id="outname"></div>
         <div class="row">
@@ -170,87 +261,60 @@ footer{color:var(--sub);font-size:12px;line-height:1.6}
         </div>
       </div>
     </div>
-  </section>
-
-  <section class="step" aria-labelledby="s5">
-    <h2 id="s5"><span class="num">5</span>逐字稿</h2>
-    <p class="hint">把影片裡說的話轉成文字。第一次使用會下載語音辨識模型（準確約 400 MB、快速約 80 MB、最準確約 1.4 GB），之後存在手機裡，不用再下載；每次打開 App 會從手機載入模型，需要幾秒鐘。</p>
-    <div class="row">
-      <div class="field"><label for="lang">語言</label>
-        <select id="lang"><option value="chinese">中文</option><option value="english">English</option><option value="">自動判斷</option></select></div>
-      <div class="field"><label for="model">模式</label>
-        <select id="model"><option value="onnx-community/whisper-small" selected>準確（較慢）</option><option value="onnx-community/whisper-base">快速</option><option value="onnx-community/whisper-large-v3-turbo">最準確（試驗，約 1.4 GB）</option></select></div>
-    </div>
-    <div class="row">
-      <button class="primary big" id="tgo" disabled>產生逐字稿</button>
-      <button class="big" id="tstop" hidden>停止</button>
-    </div>
-    <div class="row">
-      <button class="big" id="tresume" hidden>接著做</button>
-    </div>
-    <div class="bar" aria-hidden="true"><i id="tbar"></i></div>
-    <div class="hint" id="mstat"></div>
-    <div id="gpuRow" hidden style="display:flex;flex-direction:column;gap:6px">
-      <div class="hint">這支手機目前用「一般模式」辨識（之前 GPU 加速卡住或失敗過）。</div>
-      <button class="big" id="gpuRetry">重試 GPU 加速</button>
-    </div>
-    <div class="status" id="tstatus" role="status">請先選擇影片。</div>
-    <div class="hint" id="tnote" hidden style="color:var(--bad)"></div>
-    <div id="tresult" hidden style="display:flex;flex-direction:column;gap:10px">
-      <label class="check"><input type="checkbox" id="showTime" checked>顯示時間</label>
-      <textarea id="ttext" aria-label="逐字稿內容"></textarea>
-      <div class="field"><label for="tname">檔名（可修改）</label>
-        <input id="tname" type="text" autocomplete="off" spellcheck="false"></div>
-      <div class="row3">
-        <button class="primary" id="copy">複製全部</button>
-        <button id="tsheet">備份到試算表</button>
-        <a class="btn" id="tdl" href="#">下載 .txt</a>
-      </div>
-      <div class="row">
-        <button class="small" id="copyFix">複製＋校正指令（給 ChatGPT）</button>
-        <button class="small" id="tshare">分享到 LINE／微信…</button>
-      </div>
-      <details id="glossBox"><summary class="hint" style="cursor:pointer">常用專有名詞（校正時一起給 ChatGPT）</summary>
-        <textarea id="gloss" style="min-height:70px" placeholder="例如：CAPEX、KPI、克里夫、水花、華勤、Large Molding、腺苷、皮質醇"></textarea>
-      </details>
-    </div>
-  </section>
-
-  <details class="step" id="gsBox">
-    <summary class="gs-sum">Google 試算表備份<span id="gsState" class="gs-state">未設定</span></summary>
-    <p class="hint">按「備份到試算表」會存進你的 Google 試算表；按「下載 .txt」時也會順便備份。同一個檔名再存一次會更新原本那一列，不會重複。</p>
-    <div class="field"><label for="gsUrl">試算表程式網址（Apps Script 網頁應用程式）</label>
-      <input id="gsUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
-    <div class="row3"><button id="gsSave" class="primary">儲存</button><button id="gsTest">測試連線</button><button id="gsNow">立即備份</button></div>
-    <div class="status" id="gsStatus"></div>
   </details>
 
-  <footer>音檔和逐字稿都在這支手機上處理，影片不會上傳。逐字稿模型只在第一次從網路下載。AAC 檔三星「音樂」、Google 檔案、LINE 都能直接播放。</footer>
+  <details class="step" id="gsBox">
+    <summary>Google 試算表備份<span class="sst" id="gsState">未設定</span></summary>
+    <div class="in">
+      <p class="hint">逐字稿做完會自動備份到你的 Google 試算表；改過內容後按「備份到試算表」或「下載 .txt」會再備份一次。同一個檔名會更新原本那一列，不會重複。</p>
+      <div class="field"><label for="gsUrl">試算表程式網址（Apps Script 網頁應用程式）</label>
+        <input id="gsUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
+      <div class="row3"><button id="gsSave" class="primary">儲存</button><button id="gsTest">測試連線</button><button id="gsNow">立即備份</button></div>
+      <div class="status" id="gsStatus"></div>
+    </div>
+  </details>
+
+  <footer>影片和錄音都在這支手機上處理，不會上傳。逐字稿只有在你設定了 Google 試算表備份時，才會送到你自己的試算表。中文新引擎使用 SenseVoiceSmall（FunAudioLLM）。</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/t2cn.js"></script>
+<script>window.OpenCCs=window.OpenCC;delete window.OpenCC;</script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js"></script>
 <script>
-const VERSION='v1.3.3';
+const VERSION='v1.5.0';
 const TF_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
+// 中文新引擎 SenseVoiceSmall（FunAudioLLM，ONNX 版由 k2-fsa/sherpa-onnx 轉出）：檔名、網址（可多個備援）、大小、核對碼
+const SV='sensevoice',SV_DB='audiotool-engine',SV_HF='https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main/';
+const SV_ORT=n=>['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/'+n,'https://unpkg.com/onnxruntime-web@1.23.2/dist/'+n];
+const SV_FILES=[{n:'js',u:SV_ORT('ort.wasm.min.mjs'),s:49856},{n:'mjs',u:SV_ORT('ort-wasm-simd-threaded.mjs'),s:20321},{n:'wasm',u:SV_ORT('ort-wasm-simd-threaded.wasm'),s:11905541},
+  {n:'tok',u:[SV_HF+'tokens.txt'],s:315894,any:1},{n:'model',u:[SV_HF+'model.int8.onnx'],s:239233841,h:'c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51'}];
+const SV_SIZE=SV_FILES.reduce((a,f)=>a+f.s,0);
+// 模型的聲音特徵平均值和縮放（80 個頻帶）
+const SV_NEG='df0EwVadCcHX2hnBp/kmwR9oM8EfIj7Bg8xFwWYxSsHaG07BYkpNwalBTsF7Tk/BfilTweV+VsGr21fBpN9YwfnmWMFwTljB6uxawbiGWMG0vFbBqXtawTQdWMFIClzBP0ZcwTv8XcGLslvBE0RbwcD4WMHejljBgMhYwRn/WMFagVnBcu1ZwY1FWsHTk1rB7AZawdhTWcGSLlnBGJVXwXZ9WMFWvFfBfMRZwcRaWsGGclvBYKtcwY1/XsHlfmDBreliwbC9ZcE+v2fBpaBpwWhLa8GCVm3BUb1uwXoZcMHM0XDBwX9wwTDYb8GxxG7BiOhtwQY7bcFVwWzBMU5swb5qa8HozWnBeEVowaTCZsEm02XBRt9kwa20Y8EZLWPBSqliwfyAYsE+rmHBQuxfwdy6XMHDZFbBXW1Mwa5kO8E=',SV_INV='e4MfPg4xHj5TZxw+SIQbPp83Gj70fxg+u5gWPtYtFD7tExM+RdITPlqrFD4RAhU+1cQUPpsKFD6iXxM+ZAgTPloMEz7IVBM+a6sTPpNcFD6O9xQ+rigVPkfHFT6lQhY+k84WPjs1Fz4/pRc+VO8XPhN1GD7G8hg+Q00ZPomjGT4L5hk+3yYaPoRLGj7GUxo+rTYaPlYoGj5DNRo+zW4aPnKUGj6O3ho+/BgbPiRCGz4fQRs+hjEbPu0hGz75Bxs+N+QaPquzGj5erxo+C6saPu6zGj5dvho+/9EaPsalGj5/bBo+3zMaPiv1GT7P1xk+2cYZPpOtGT5Omxk+45MZPouoGT5H3xk+jBQaPnQlGj7pKRo+RSUaPqsJGj6D2Rk+DpEZPg1OGT6kDRk+xuQYPvTzGD6pIxk+u5IZPqyWGj4=';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
-let lastProg=0,segMs=0,stallArmed=false,runId=0,wlock=null,loadingModel=false,asrTrying='',loadGen=0;
-let file=null,dur=0,tS=0,tE=null,outURL=null,outBlob=null,outName='',busy=false,tbusy=false,stopFlag=false;
-let lines=[],txtURL=null;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// 建立畫面元素（檔名一律當文字處理）
+const el=(t,p,...c)=>{const e=document.createElement(t);for(const k in p||{}){if(k==='class')e.className=p[k];else if(k.startsWith('on'))e[k]=p[k];else e.setAttribute(k,p[k]);}e.append(...c.filter(x=>x!=null));return e;};
+
+let file=null,fileArea='',dur=0,tS=0,tE=null,media=$('vid');
+let busy=false,tbusy=false,stopFlag=false,outURL=null,outBlob=null,outName='';
 
 const fmtT=t=>{if(t==null||!isFinite(t))return'--:--.-';const m=Math.floor(t/60),s=t-m*60;
   const h=Math.floor(m/60);const mm=h?String(m%60).padStart(2,'0'):String(m).padStart(2,'0');
   return(h?h+':':'')+mm+':'+s.toFixed(1).padStart(4,'0');};
-const fmtTs=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+const fmtTs=t=>{t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
   return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0');};
 const fmtSize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtLeft=s=>s<60?'約 '+Math.max(10,Math.ceil(s/10)*10)+' 秒':s<3600?'約 '+Math.ceil(s/60)+' 分鐘':'約 '+Math.floor(s/3600)+' 小時 '+Math.ceil(s%3600/60)+' 分';
 function setStatus(t,cls){const e=$('status');e.textContent=t;e.className='status'+(cls?' '+cls:'');}
 function setBar(p){$('bar').style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%';}
 function setTStatus(t,cls){const e=$('tstatus');e.textContent=t;e.className='status'+(cls?' '+cls:'');}
-function setTBar(p){lastProg=Date.now();$('tbar').style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%';}
+function setTBar(p){$('tbar').style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%';}
 function fmt(){return document.querySelector('input[name=fmt]:checked').value;}
 function rangeEnd(){return tE==null?null:tE;}
 function trimMsg(t,cls){const e=$('trimMsg');e.textContent=t;e.className=cls||'';}
@@ -268,29 +332,150 @@ function parseT(v){
 function updTrim(){
   if(document.activeElement!==$('tStart'))$('tStart').value=fmtT(tS);
   if(document.activeElement!==$('tEnd'))$('tEnd').value=tE==null?(dur?fmtT(dur):'--:--.-'):fmtT(tE);
-  const custom=tS>0||tE!=null;const len=(tE==null?dur:tE)-tS;
-  $('tSpan').textContent=custom?('長度：'+fmtT(Math.max(0,len))):'長度：整段'+(dur?'（'+fmtT(dur)+'）':'');
+  const custom=tS>0||tE!=null,s=$('tSpan');
+  s.textContent=custom?fmtTs(tS)+'–'+(tE==null?(dur?fmtTs(dur):'結尾'):fmtTs(tE)):'整段'+(dur?'（'+fmtTs(dur)+'）':'');
+  s.className='sst'+(custom?' set':'');
+  $('rangeNote').textContent=custom&&file?'只處理 '+s.textContent+'，要改請打開下面的「擷取範圍」。':'';
   $('clearTrim').disabled=!custom||busy||tbusy;
 }
+const audioName=n=>/\.(m4a|mp3|aac|wav|ogg|oga|opus|flac|amr|3ga)$/i.test(n);
 
-document.querySelectorAll('input[name=fmt]').forEach(r=>r.addEventListener('change',()=>{$('mp3opts').hidden=fmt()!=='mp3';}));
+/* ---------- 手機裡的小資料庫：記住資料夾、最近 10 份逐字稿 ---------- */
+const DB=(()=>{let p=null;
+  const open=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('audiotool',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('dirs');r.result.createObjectStore('hist',{keyPath:'id'});};
+    r.onsuccess=()=>{r.result.onclose=()=>{p=null;};ok(r.result);};r.onerror=()=>{p=null;no(r.error);};}));
+  const tx=async(s,mode,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction(s,mode),q=fn(t.objectStore(s));
+    t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||new Error('IDB'));});};
+  return{get:(s,k)=>tx(s,'readonly',o=>o.get(k)),all:s=>tx(s,'readonly',o=>o.getAll()),
+    put:(s,v,k)=>tx(s,'readwrite',o=>k===undefined?o.put(v):o.put(v,k)),del:(s,k)=>tx(s,'readwrite',o=>o.delete(k))};})();
 
-function onPick(e){
-  const f=e.target.files&&e.target.files[0];if(!f)return;
-  file=f;tS=0;tE=null;dur=0;
-  $('fileinfo').innerHTML='<b>'+esc(f.name)+'</b><div class="meta">'+fmtSize(f.size)+'</div>';
-  const v=$('vid');if(v.src)URL.revokeObjectURL(v.src);
-  v.src=URL.createObjectURL(f);v.hidden=false;
-  ['setStart','setEnd'].forEach(id=>$(id).disabled=false);trimMsg('');
-  $('go').disabled=busy;$('tgo').disabled=tbusy;$('result').hidden=true;setBar(0);setTBar(0);
-  setStatus('已選好影片，按「開始擷取」。');
-  if(canResume(f)){setTStatus('這支影片上次辨識到 '+fmtTs(restored.pos)+'，可以按「接著做」從那裡繼續。','ok');}
-  else setTStatus('按「產生逐字稿」開始。');
-  updTrim();showResume();
+/* ---------- 檔名裡的日期時間 ---------- */
+// 認得：20261018_0823、Screen_Recording_20261228_203653、三星錄音的 261204_142937 → 'YYYYMMDDHHMMSS'
+function nameStamp(n){
+  const ok=(y,mo,d,h,mi,s)=>+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+h<24&&+mi<60?y+mo+d+h+mi+(s&&+s<60?s:'00'):'';
+  const m=n.match(/(20\d{2})(\d{2})(\d{2})[_-]?(\d{2})(\d{2})(\d{2})?/);
+  if(m){const k=ok(...m.slice(1,7));if(k)return k;}
+  const q=n.match(/(?:^|\D)(\d{2})(\d{2})(\d{2})[_-](\d{2})(\d{2})(\d{2})?(?:\D|$)/);
+  return q?ok('20'+q[1],...q.slice(2,7)):'';
 }
+function timeStamp(ms){const d=new Date(ms||Date.now()),z=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());}
+function fileStamp(f){const k=nameStamp((f&&f.name)||'')||timeStamp(f&&f.lastModified);return k.slice(0,8)+'_'+k.slice(8,12);}
+function niceTime(k){const y=+k.slice(0,4),m=+k.slice(4,6),d=+k.slice(6,8);
+  return(y!==new Date().getFullYear()?y+'/':'')+m+'/'+d+'（'+'日一二三四五六'[new Date(y,m-1,d).getDay()]+'）'+k.slice(8,10)+':'+k.slice(10,12);}
+function niceName(n){const b=n.replace(/\.[^.]+$/,''),m=b.match(/^Screen_Recording_\d{8}_\d{6}_?(.*)$/i);
+  return m?(m[1].replace(/_/g,' ')||'螢幕錄影'):b;}
+
+/* ---------- 檔案區：三星錄音、螢幕錄影 ---------- */
+const AREAS={
+  rec:{btn:'arRec',name:'三星錄音',sub:'Voice Recorder',path:'內部儲存空間 › Recordings › Voice Recorder'},
+  scr:{btn:'arScr',name:'螢幕錄影',sub:'Screen recordings',path:'內部儲存空間 › DCIM › Screen recordings'}
+};
+const MEDIA_EXT=/\.(mp4|m4v|mov|webm|mkv|3gp|3g2|avi|m4a|mp3|aac|wav|ogg|oga|opus|flac|amr|3ga)$/i;
+const areaDir={};let areaOpen='',areaSeq=0,areaList=[],areaMax=10;
+function panel(...c){const p=$('arPanel');p.replaceChildren(...c.filter(Boolean));p.hidden=false;}
+const pText=(t,cls)=>el('p',{class:'hint'+(cls?' '+cls:'')},t);
+const pBtn=(t,fn,cls)=>el('button',{class:cls||'',onclick:fn},t);
+function closeArea(){areaOpen='';areaSeq++;$('arPanel').hidden=true;$('arPanel').replaceChildren();areaBtns();}
+function areaBtns(){for(const k in AREAS)$(AREAS[k].btn).setAttribute('aria-expanded',areaOpen===k?'true':'false');}
+async function openArea(id){
+  if(busy||tbusy)return;
+  if(areaOpen===id)return closeArea();        // 再按一次就收起來
+  areaOpen=id;areaMax=10;const seq=++areaSeq;areaBtns();
+  if(!('showDirectoryPicker' in window))return panel(pText('這個瀏覽器不能記住資料夾，請用 Chrome 打開，或改按下面的「從『我的檔案』選」。','warn'));
+  if(!areaDir[id])try{areaDir[id]=await DB.get('dirs',id);}catch(e){}
+  if(seq!==areaSeq)return;
+  if(areaDir[id])listArea(id);else areaSetup(id);
+}
+function areaSetup(id,msg){
+  const li=t=>el('li',{},t);
+  panel(msg?pText(msg,'warn'):el('div',{class:'phead'},'第一次要設定資料夾（只要一次）'),
+    el('ol',{},li('按下面的「設定資料夾」'),el('li',{},'找到 ',el('b',{},AREAS[id].path),'（「內部儲存空間」可能顯示成手機名稱）'),li('按「使用這個資料夾」，接著跳出的詢問都按「允許」')),
+    pBtn('設定資料夾',()=>areaPick(id),'primary big'));
+}
+async function areaPick(id){
+  let h;
+  try{h=await window.showDirectoryPicker({id:'audiotool-'+id,mode:'read'});}
+  catch(e){if(e.name!=='AbortError')areaSetup(id,'沒有設定成功（'+(e.message||e.name)+'），請再試一次。');return;}
+  try{h=await h.getDirectoryHandle(AREAS[id].sub);}catch(e){}   // 選到上一層也可以，自動進到對的資料夾
+  areaDir[id]=h;try{await DB.put('dirs',h,id);}catch(e){}
+  areaSeq++;listArea(id);
+}
+async function allowDir(h){const o={mode:'read'};
+  return await h.queryPermission(o)==='granted'||await h.requestPermission(o)==='granted';}
+async function listArea(id){
+  const h=areaDir[id],seq=areaSeq,change=()=>areaPick(id);
+  panel(pText('讀取檔案中…'));
+  try{
+    if(!await allowDir(h)){if(seq===areaSeq)panel(pText('還沒有允許查看檔案。請再按一次，並在詢問視窗按「允許」。','warn'),pBtn('再試一次',()=>listArea(id),'primary big'));return;}
+    const a=[],late=[];
+    for await(const [name,x] of h.entries()){
+      if(x.kind!=='file'||name[0]==='.'||!MEDIA_EXT.test(name))continue;
+      const k=nameStamp(name);(k?a:late).push({name,h:x,k});
+    }
+    // 自己改過名、檔名沒有時間的錄音：改看檔案時間
+    for(let i=0;i<late.length;i+=20)await Promise.all(late.slice(i,i+20).map(async o=>{try{o.f=await o.h.getFile();o.k=timeStamp(o.f.lastModified);a.push(o);}catch(e){}}));
+    a.sort((p,q)=>p.k<q.k?1:p.k>q.k?-1:0);
+    if(seq!==areaSeq)return;
+    areaList=a;paintArea(id);
+  }catch(e){
+    if(seq!==areaSeq)return;
+    panel(pText(e.name==='NotFoundError'?'找不到這個資料夾，可能被移走或改名了。':'讀不到這個資料夾（'+(e.message||e.name)+'）。','warn'),pBtn('重新設定資料夾',change,'primary big'));
+  }
+}
+async function paintArea(id){
+  const seq=areaSeq,top=areaList.slice(0,areaMax);
+  await Promise.all(top.map(async o=>{if(!o.f)try{o.f=await o.h.getFile();}catch(e){}}));
+  if(seq!==areaSeq)return;
+  const head=el('div',{class:'phead'},el('span',{},'資料夾：'+areaDir[id].name+'（'+areaList.length+' 個）'),pBtn('更換',()=>areaPick(id),'link'));
+  if(!top.length)return panel(head,pText('這個資料夾裡沒有影片或錄音。要找的是 '+AREAS[id].path+'，按「更換」可以重選。','warn'));
+  const row=o=>el('button',{class:'fitem'+(file&&o.f&&file.name===o.name&&file.size===o.f.size?' on':''),onclick:()=>areaTake(id,o)},
+    el('span',{class:'f1'},niceTime(o.k)),el('span',{class:'f2'},el('span',{},niceName(o.name)),el('span',{},o.f?fmtSize(o.f.size):'')));
+  const rest=areaList.length-top.length;
+  panel(head,...top.map(row),rest>0?pBtn('再列 '+Math.min(20,rest)+' 個',()=>{areaMax+=20;paintArea(id);}):null);
+}
+async function areaTake(id,o){
+  try{const f=await o.h.getFile();setFile(f,id);closeArea();$('s1').scrollIntoView({block:'start'});}
+  catch(e){panel(pText('這個檔案打不開，可能已經被刪除。','warn'),pBtn('重新整理清單',()=>listArea(id),'primary big'));}
+}
+// 依檔名找回同一個檔案（重開 App 後「接著做」用）
+async function areaFind(id,sig){
+  const h=areaDir[id];if(!h||!await allowDir(h))throw new Error('NOPERM');
+  for await(const [name,x] of h.entries())if(x.kind==='file'&&name===sig.name){const f=await x.getFile();if(f.size===sig.size)return f;}
+  throw new Error('NOFILE');
+}
+for(const k in AREAS)$(AREAS[k].btn).onclick=()=>openArea(k);
+
+/* ---------- 選檔 ---------- */
+function setFile(f,area){
+  if(!f||busy||tbusy)return;
+  file=f;fileArea=area||'';tS=0;tE=null;dur=0;
+  for(const m of[$('vid'),$('audp')]){m.pause();if(m.src){URL.revokeObjectURL(m.src);m.removeAttribute('src');m.load();}m.hidden=true;}
+  media=/^audio\//.test(f.type)||audioName(f.name)?$('audp'):$('vid');
+  media.src=URL.createObjectURL(f);media.hidden=false;
+  $('fileinfo').replaceChildren(el('b',{},f.name),el('div',{class:'meta'},fmtSize(f.size)));
+  trimMsg('');$('result').hidden=true;setBar(0);setStatus('按「開始擷取」。');
+  pickRec(f);ui();updTrim();
+}
+const onPick=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f){closeArea();setFile(f,'');}};
 $('file').addEventListener('change',onPick);$('file2').addEventListener('change',onPick);
-$('vid').addEventListener('loadedmetadata',()=>{dur=$('vid').duration||0;
-  const m=$('fileinfo').querySelector('.meta');if(m)m.textContent=fmtSize(file.size)+'　·　'+fmtT(dur);updTrim();});
+// 「我的檔案」：直接打開檔案，不經過「相機／相機／Files」那一層；不支援時用原本的方式
+$('pickBtn2').addEventListener('click',async e=>{
+  if(busy||tbusy){e.preventDefault();return;}
+  if(!('showOpenFilePicker' in window)||ls.get('audiotool_oldpick','')==='1')return;
+  e.preventDefault();
+  try{const [h]=await window.showOpenFilePicker({id:'audiotool-file'});const f=await h.getFile();closeArea();setFile(f,'');}
+  catch(err){if(err.name==='AbortError')return;ls.set('audiotool_oldpick','1');$('fileinfo').replaceChildren(pText('沒有打開成功，請再按一次「從『我的檔案』選」。','warn'));}
+});
+[$('vid'),$('audp')].forEach(m=>m.addEventListener('loadedmetadata',()=>{
+  if(m!==media||!file)return;dur=isFinite(m.duration)?m.duration||0:0;
+  const e=$('fileinfo').querySelector('.meta');if(e)e.textContent=fmtSize(file.size)+(dur?'　·　'+fmtTs(dur):'');updTrim();}));
+// 等影片長度讀出來（最多 3 秒）
+const metaReady=async()=>{for(let i=0;i<30&&!dur;i++)await sleep(100);};
+
+/* ---------- 擷取範圍 ---------- */
+document.querySelectorAll('input[name=fmt]').forEach(r=>r.addEventListener('change',()=>{const m=fmt()==='mp3';$('mp3opts').hidden=!m;$('fmtSt').textContent=m?'MP3':'AAC';}));
 function applyStart(t){
   if(isNaN(t)||t<0){trimMsg('時間格式不對，請輸入數字，例如 0130（1分30秒）。','err');updTrim();return;}
   if(dur&&t>=dur){trimMsg('開始時間超過影片長度（'+fmtT(dur)+'）。','err');updTrim();return;}
@@ -303,13 +488,13 @@ function applyEnd(t){
   if(t<=tS){trimMsg('結束時間要晚於開始時間（'+fmtT(tS)+'）。','err');updTrim();return;}
   tE=(dur&&Math.abs(t-dur)<0.05&&tS===0)?null:t;updTrim();trimMsg('結束時間設為 '+fmtT(t)+'。','ok');
 }
-$('setStart').onclick=()=>applyStart($('vid').currentTime);
+$('setStart').onclick=()=>applyStart(media.currentTime);
 $('setEnd').onclick=()=>{
-  const t=$('vid').currentTime;
+  const t=media.currentTime;
   if(t<=tS){trimMsg((t<0.05?'影片還停在 00:00。':'影片目前在 '+fmtT(t)+'，沒有晚於開始時間。')+'請先把影片播放或拖到想結束的位置再按，或直接在上面輸入時間。','err');return;}
   applyEnd(t);
 };
-$('tStart').addEventListener('change',()=>{applyStart(parseT($('tStart').value));if(!isNaN(tS))try{$('vid').currentTime=tS;}catch(e){}});
+$('tStart').addEventListener('change',()=>{applyStart(parseT($('tStart').value));if(!isNaN(tS))try{media.currentTime=tS;}catch(e){}});
 $('tEnd').addEventListener('change',()=>applyEnd(parseT($('tEnd').value)));
 ['tStart','tEnd'].forEach(id=>{$(id).addEventListener('focus',e=>e.target.select());$(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});});
 $('clearTrim').onclick=()=>{tS=0;tE=null;updTrim();trimMsg('已清除範圍，處理整段。','ok');};
@@ -603,359 +788,216 @@ async function toMP3(file,{start=0,end=null,mono=false,kbps=128,onProgress=()=>{
   return parts;
 }
 
+/* ---------- 中文新引擎（SenseVoice）的計算部分：聲音特徵、常用詞比對、組字 ---------- */
+function svCore(NEG,INV){ // 在 Worker 裡執行
+  const FL=400,FS=160,N=512,MEL=80,mel=f=>1127*Math.log(1+f/700);
+  const BANK=(()=>{const lo=mel(20),d=(mel(8000)-lo)/(MEL+1),o=[];
+    for(let m=0;m<MEL;m++){const l=lo+m*d,c=l+d,r=c+d,w=[];for(let i=0;i<N/2;i++){const x=mel(i*16000/N);if(x>l&&x<r)w.push([i,x<=c?(x-l)/d:(r-x)/d]);}o.push(w);}return o;})();
+  const WIN=Float64Array.from({length:FL},(_,i)=>.54-.46*Math.cos(2*Math.PI*i/(FL-1)));
+  const COS=[],SIN=[];for(let i=0;i<N/2;i++){COS.push(Math.cos(-2*Math.PI*i/N));SIN.push(Math.sin(-2*Math.PI*i/N));}
+  function fft(re,im){
+    for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+    for(let L=2;L<=N;L<<=1){const h=L>>1,st=N/L;for(let k=0;k<h;k++){const c=COS[k*st],s=SIN[k*st];
+      for(let i=k;i<N;i+=L){const j=i+h,a=re[j]*c-im[j]*s,b=re[j]*s+im[j]*c;re[j]=re[i]-a;im[j]=im[i]-b;re[i]+=a;im[i]+=b;}}}
+  }
+  // 16k 單聲道 → [格數 × 560]；每格 60 毫秒
+  function feat(x){
+    const T=x.length<FL?0:1+Math.floor((x.length-FL)/FS),n=T<7?0:Math.floor((T-7)/6)+1,o=new Float32Array(T*MEL),re=new Float64Array(N),im=new Float64Array(N);
+    for(let t=0;t<T;t++){
+      re.fill(0);im.fill(0);let mu=0;for(let i=0;i<FL;i++){re[i]=x[t*FS+i]*32768;mu+=re[i];}mu/=FL;for(let i=0;i<FL;i++)re[i]-=mu;
+      for(let i=FL-1;i>0;i--)re[i]-=.97*re[i-1];re[0]*=.03;for(let i=0;i<FL;i++)re[i]*=WIN[i];fft(re,im);
+      for(let m=0;m<MEL;m++){let e=0;for(const [i,w] of BANK[m])e+=w*(re[i]*re[i]+im[i]*im[i]);o[t*MEL+m]=(Math.log(Math.max(e,1.1920929e-7))+NEG[m])*INV[m];}
+    }
+    const y=new Float32Array(n*560);for(let i=0;i<n;i++)y.set(o.subarray(i*6*MEL,i*6*MEL+560),i*560);return{y,n};
+  }
+  let tok=[];const ID=new Map(),memo=new Map();
+  function setTok(txt){tok=txt.split('\n').filter(l=>l).map(l=>l.slice(0,l.lastIndexOf(' ')));tok.forEach((t,i)=>{if(!ID.has(t))ID.set(t,i);});return tok.length===25055&&ID.get('<|zh|>')===24884;}
+  // 一個常用詞在模型裡可能的拆法（中文一字一塊；英文有大小寫、切法的不同）
+  function forms(w){
+    if(memo.has(w))return memo.get(w);
+    const out=new Map(),add=(s,cap)=>{let res=[];
+      const go=(i,cur)=>{if(cur.length>9||res.length>300)return;if(i===s.length){res.push(cur);return;}
+        for(let j=s.length;j>i;j--){const k=ID.get(s.slice(i,j));if(k!==undefined)go(j,cur.concat(k));}};
+      go(0,[]);res.sort((a,b)=>a.length-b.length);for(const r of res.slice(0,cap))out.set(r.join(),r);};
+    if(/[A-Za-z0-9]/.test(w)){const s0=w.replace(/\s*([\u4e00-\u9fff])\s*/g,'$1').replace(/\s+/g,'▁');
+      for(const v of new Set([s0.toLowerCase(),s0.toUpperCase(),s0]))for(const s of new Set([v,v.replace(/([\u4e00-\u9fff])(?=[A-Za-z0-9])/g,'$1▁')])){add('▁'+s,8);add(s,8);}}
+    else add(w,1);
+    const r=[...out.values()];memo.set(w,r);return r;
+  }
+  const isL=t=>/^▁?[A-Za-z']+$/.test(t);
+  // 在 [a,b) 這段時間裡找一個詞唸得最像的地方。分數＝平均每個字塊比最佳結果差多少（0 最像）
+  function spot(L,V,mx,ids,a,b,GAP){
+    const n=ids.length,S=2*n-1,v=new Float64Array(S).fill(-1e9),st=new Int32Array(S),w=new Float64Array(S),su=new Int32Array(S);let best=-1e9,bs=0,be=0;
+    for(let t=a;t<b;t++){
+      const o=t*V,bl=L[o]-mx[t]-GAP;
+      for(let s=0;s<S;s++){
+        let q=v[s],z=st[s];
+        if(s===0){if(q<0){q=0;z=t;}}
+        else{if(v[s-1]>q){q=v[s-1];z=st[s-1];}if(!(s&1)&&ids[s>>1]!==ids[(s>>1)-1]&&v[s-2]>q){q=v[s-2];z=st[s-2];}}
+        w[s]=q+(s&1?bl:L[o+ids[s>>1]]-mx[t]);su[s]=z;
+      }
+      v.set(w);st.set(su);if(v[S-1]>best){best=v[S-1];bs=st[S-1];be=t;}
+    }
+    return{s:best/n,a:bs,b:be};
+  }
+  // 分數要多高才換：中文詞越短越嚴。用亂數抽的詞實測，30 個詞、1 小時的錄音大約會誤換 1 次
+  const TH={zh:[0,-1,-3,-3.3,-4.2,-4.5],en:[0,-4.5,-5,-5.5]},GAP=.1;
+  // logits [T×V] → 字塊 [文字, 第幾格, 用了哪個常用詞（-1 沒有）, 有沒有換過字]
+  function decode(L,T,V,terms){
+    const mx=new Float32Array(T),am=new Int32Array(T);
+    for(let t=0;t<T;t++){let b=0,m=-1e9;const o=t*V;for(let k=0;k<V;k++)if(L[o+k]>m){m=L[o+k];b=k;}mx[t]=m;am[t]=b;}
+    const g=[];let p=-1;for(let t=4;t<T;t++){if(am[t]&&am[t]!==p)g.push({t,e:t,s:tok[am[t]]});else if(am[t]&&g.length)g[g.length-1].e=t;p=am[t];}
+    const hit=[];
+    (terms||[]).forEach((w,wi)=>{
+      const scan=(a,b)=>{let best=null;
+        for(const f of w.v)for(const ids of forms(f)){if(b-a<ids.length)continue;const r=spot(L,V,mx,ids,a,b,GAP),h=TH[/[A-Za-z0-9]/.test(f)?'en':'zh'],lim=h[Math.min(h.length-1,ids.length)];
+          if(r.s>=lim){r.gain=(r.s-lim+.5)*ids.length;if(!best||r.gain>best.gain)best=r;}}
+        if(best){best.w=wi;hit.push(best);if(best.a-a>2)scan(a,best.a);if(b-best.b>3)scan(best.b+1,b);}};
+      scan(4,T);
+    });
+    hit.sort((x,y)=>y.gain-x.gain);const use=[];for(const h of hit)if(!use.some(u=>h.a<=u.b&&u.a<=h.b))use.push(h);use.sort((x,y)=>x.a-y.a);
+    let out=g.map(x=>({...x,w:-1}));
+    for(const h of use){
+      let i=out.findIndex(x=>x.w<0&&x.e>=h.a&&x.t<=h.b),j=i;
+      if(i<0){i=j=out.findIndex(x=>x.t>h.a);if(i<0)i=j=out.length;}else{while(j<out.length&&out[j].w<0&&out[j].t<=h.b)j++;
+        if(isL(out[i].s)){let k=0;while(i>0&&k<3&&out[i-1].w<0&&isL(out[i-1].s)&&!out[i].s.startsWith('▁')){i--;k++;}}        // 英文字只換到一半：整個字一起換
+        if(j>i&&isL(out[j-1].s)){let k=0;while(j<out.length&&k<3&&out[j].w<0&&isL(out[j].s)&&!out[j].s.startsWith('▁')){j++;k++;}}}
+      const old=out.slice(i,j).map(x=>x.s).join('').replace(/▁/g,'').toLowerCase(),name=terms[h.w];
+      out.splice(i,j-i,{t:h.a,e:h.b,s:name.w,w:h.w,old,fx:name.v.some(q=>q.replace(/\s/g,'').toLowerCase()===old)?0:1});
+    }
+    let c=0,n=0;for(const x of g)if(/[\u3400-\u9fffA-Za-z0-9]/.test(x.s)){let z=0;for(let k=0,o=x.t*V;k<V;k++)z+=Math.exp(L[o+k]-mx[x.t]);c+=1/z;n++;}
+    return{toks:out.map(x=>[x.s,x.t-4,x.w,x.fx||0]),conf:n?c/n:0,hits:use.map(h=>[terms[h.w].w,+h.s.toFixed(2),(out.find(x=>x.t===h.a&&x.w===h.w)||{}).old])};
+  }
+  return{feat,setTok,forms,spot,decode,GAP};
+}
+
+// 新引擎：在 5 秒之後找最安靜的地方切，不丟掉任何聲音。傳回 [切點, 那裡停頓幾秒]
+function quietCut(x){
+  const F=320,n=Math.floor(x.length/F),a=250,b=Math.max(a+1,n-10),e=new Float64Array(n+1);
+  for(let i=0;i<n;i++){let s=0;for(let k=i*F;k<(i+1)*F;k++)s+=x[k]*x[k];e[i+1]=e[i]+Math.sqrt(s/F);}
+  let c=b,m=1e9;for(let i=a;i<b;i++){const p=Math.max(0,i-6),q=Math.min(n,i+7),v=(e[q]-e[p])/(q-p)*(1.15-.15*(i-a)/(b-a));if(v<m){m=v;c=i;}}
+  const r=Array.from({length:n},(_,i)=>e[i+1]-e[i]),z=[...r].sort((x,y)=>x-y),th=Math.max(z[Math.floor(n*.05)]*2,z[Math.floor(n*.8)]*.12);
+  let p=c,q=c;while(p>0&&r[p-1]<th)p--;while(q<n&&r[q]<th)q++;
+  return[c*F,(q-p)*.02];
+}
+// 一段的最後一句多半還沒講完：找前面最後一個「句子結束、而且有停頓」的地方，下一段從那裡重新聽，斷句才會自然
+function lastStop(k,x){ // k：[[字, 第幾格, 常用詞],…]，一格 60 毫秒
+  for(let i=k.length-2;i>0;i--){
+    if(k[i][2]>=0||!/^[。？！?!]$/.test(k[i][0]))continue;
+    const a=k[i-1][1],b=k[i+1][1];if(b*.06<4)break;if(b-a<6)continue;
+    let c=0,m=1e9;for(let p=(a+2)*960;p<=(b-1)*960;p+=160){let s=0;const q=Math.min(x.length,p+800);for(let j=Math.max(0,p-800);j<q;j++)s+=x[j]*x[j];s*=1.1-.1*(p/960-a)/(b-a);if(s<m){m=s;c=p;}}
+    return{keep:i+1,n:c};
+  }
+  return null;
+}
+
+/* ---------- 中文新引擎：在獨立的 Worker 裡下載、載入、辨識 ---------- */
+function svHost(C,K){ // 在 Worker 裡執行
+  const PART=8<<20,send=m=>self.postMessage(m),nap=ms=>new Promise(r=>setTimeout(r,ms)),rq=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
+  let db=null,ses=null,ort=null;
+  // 檔案分段存在手機裡（IndexedDB）：斷線或 App 被關掉，下次從斷掉的地方接著下載
+  const get=k=>rq(db.transaction('f').objectStore('f').get(k));
+  const write=ops=>new Promise((ok,no)=>{const t=db.transaction('f','readwrite'),s=t.objectStore('f');for(const [k,v] of ops)v===null?s.delete(k):s.put(v,k);
+    t.oncomplete=()=>ok();t.onabort=()=>no(new Error(/quota/i.test(String(t.error&&t.error.name))?'QUOTA':'IDB '+(t.error&&t.error.message)));});
+  const fresh=f=>({s:f.s,have:0,parts:0,done:false});
+  const wipe=async(f,m)=>{await write([[f.n,null],...Array.from({length:m.parts},(_,i)=>[f.n+'#'+i,null])]);return fresh(f);};
+  async function pull(f,say){
+    let m=await get(f.n)||fresh(f);if(m.s!==f.s)m=await wipe(f,m);
+    say(m.have,false);
+    for(let bad=0,k=0;!m.done;k++){
+      let q=[],n=0,got=0,tm=0;const url=f.u[k%f.u.length],ac=new AbortController(),tick=()=>{clearTimeout(tm);tm=setTimeout(()=>ac.abort(),30000);};   // 30 秒沒有資料就重新連線
+      const save=async()=>{if(!n)return;const b=new Uint8Array(n);let o=0;for(const c of q){b.set(c,o);o+=c.length;}q=[];n=0;
+        const x={...m,have:m.have+o,parts:m.parts+1};await write([[f.n+'#'+m.parts,b],[f.n,x]]);m=x;};
+      try{
+        if(f.any&&m.have)m=await wipe(f,m);                                       // 小檔：大小不拘，每次整個下載，之後看內容對不對
+        if(m.have<f.s){
+          const at=m.have,signal=ac.signal;let plain=!at;tick();
+          if(at&&bad>=2)plain=(await fetch(url,{method:'HEAD',signal})).ok;     // 連得上卻一直不能續傳，才從頭下載
+          const r=await fetch(url,plain?{signal}:{signal,headers:{Range:'bytes='+at+'-'}});
+          if(!r.ok)throw new Error('failed to fetch: HTTP '+r.status);
+          if(at&&r.status!==206)m=await wipe(f,m);
+          for(const rd=r.body.getReader();;){
+            const {done,value}=await rd.read();tick();
+            if(value){q.push(value);n+=value.length;got+=value.length;say(m.have+n,true);}
+            if(done||n>=PART)await save();
+            if(done)break;
+          }
+        }
+        if(m.have>f.s&&!f.any){await wipe(f,m);throw new Error('BADFILE');}
+        if(m.have<f.s&&!f.any)throw new Error('failed to fetch: short');
+        m={...m,done:true};await write([[f.n,m]]);
+      }catch(e){
+        clearTimeout(tm);if(/^(QUOTA|BADFILE|IDB)/.test(e.message))throw e;
+        await save();if(got)bad=0;
+        if(++bad>3)throw new Error('failed to fetch: '+e.message);
+        say(m.have,true,true);await nap(1000*bad);
+      }
+      clearTimeout(tm);
+    }
+  }
+  async function read(f,say){
+    const m=await get(f.n),b=new Uint8Array(m.have);let o=0;
+    for(let i=0;i<m.parts;i++){const c=await get(f.n+'#'+i);if(!c||o+c.length>b.length){await wipe(f,m);throw new Error('BADFILE');}b.set(c,o);o+=c.length;say(o);}
+    if(f.h&&!m.ok){ // 剛下載完：核對一次內容
+      const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+      if(h!==f.h){await wipe(f,m);throw new Error('BADFILE');}
+      await write([[f.n,{...m,ok:1}]]);
+    }
+    return b;
+  }
+  // 省記憶體：只重寫一份很小的結構檔，大塊權重直接指到原檔的位置，載入時不用多複製一份
+  function slim(u){
+    let p=0;const rv=()=>{let r=0,s=1,b;do{b=u[p++];r+=(b&127)*s;s*=128;}while(b&128);return r;},wv=n=>{const o=[];while(n>127){o.push((n%128)|128);n=Math.floor(n/128);}o.push(n);return o;};
+    const te=new TextEncoder(),cat=a=>{const o=new Uint8Array(a.reduce((x,y)=>x+y.length,0));let k=0;for(const x of a){o.set(x,k);k+=x.length;}return o;},fld=(id,b)=>cat([wv(id*8+2),wv(b.length),b]),kv=(k,v)=>fld(13,cat([fld(1,te.encode(k)),fld(2,te.encode(v))]));
+    const walk=(s,e,f)=>{const out=[];p=s;while(p<e){const a=p,t=rv(),w=t&7;let x=0,y=0;if(w===0)rv();else if(w===1)p+=8;else if(w===5)p+=4;else{const n=rv();x=p;y=p+n;p=y;}const z=p,r=w===2?f(Math.floor(t/8),x,y):null;p=z;out.push(r||u.subarray(a,z));}return out;};
+    const tensor=(s,e)=>{let raw=null;const keep=walk(s,e,(id,a,b)=>{if(id!==9||b-a<1025)return null;raw=[a,b-a];return new Uint8Array(0);});
+      return raw&&fld(5,cat([...keep,kv('location','m'),kv('offset',''+raw[0]),kv('length',''+raw[1]),[112,1]]));};
+    return cat(walk(0,u.length,(id,s,e)=>id===7?fld(7,cat(walk(s,e,(i,a,b)=>i===5?tensor(a,b):null))):null));
+  }
+  self.onmessage=async e=>{
+    const m=e.data;
+    try{
+      if(m.t==='load'){
+        if(!db){const q=indexedDB.open(C.db,1);q.onupgradeneeded=()=>q.result.createObjectStore('f');db=await rq(q);}
+        const tot=C.files.reduce((a,f)=>a+f.s,0);let base=0,last=0,dl=false;
+        const say=(n,d,re)=>{const now=Date.now();dl=dl||d;if(!re&&now-last<150&&base+n<tot)return;last=now;send({t:'prog',loaded:base+n,total:tot,dl,re});};
+        for(const f of C.files){await pull(f,say);base+=f.s;}
+        dl=false;base=0;const g={};for(const f of C.files){g[f.n]=await read(f,n=>say(Math.min(n,f.s-1),false));base+=f.s;}
+        send({t:'prog',loaded:tot,total:tot,dl});
+        const url=(b,t)=>URL.createObjectURL(new Blob([b],{type:t||'text/javascript'}));
+        ort=await import(url(g.js));ort.env.logLevel='error';const w=ort.env.wasm;w.proxy=false;w.numThreads=m.threads;w.wasmPaths={mjs:url(g.mjs),wasm:url(g.wasm,'application/wasm')};
+        if(!K.setTok(new TextDecoder().decode(g.tok))){const f=C.files.find(x=>x.n==='tok');await wipe(f,await get(f.n));throw new Error('BADFILE');}
+        const s=slim(g.model),o={executionProviders:['wasm'],graphOptimizationLevel:'all',externalData:[{path:'m',data:g.model}]};g.model=null;
+        ses=await ort.InferenceSession.create(s,o);
+        send({t:'ok',id:m.id});
+      }else{
+        const f=K.feat(m.x);if(!f.n)return send({t:'ok',id:m.id,toks:[],conf:0});
+        const i=v=>new ort.Tensor('int32',Int32Array.of(v),[1]);
+        const r=(await ses.run({x:new ort.Tensor('float32',f.y,[1,f.n,560]),x_length:i(f.n),language:i(3),text_norm:i(14)})).logits;
+        const o=K.decode(r.data,r.dims[1],r.dims[2],m.terms);r.dispose();
+        send({t:'ok',id:m.id,...o});
+      }
+    }catch(err){send({t:'err',id:m.id,msg:String((err&&err.message)||err)});}
+  };
+}
+
 const ERR={
-  NO_AUDIO:'這個影片沒有聲音軌。',
+  NO_AUDIO:'這個檔案沒有聲音。',
   NOT_AAC:'這個影片的聲音不是 AAC，已改用 MP3 轉檔。',
   NOT_MP4:'這個檔案不是 MP4/MOV 格式，已改用 MP3 轉檔。',
   PARSE:'無法直接讀取音軌，已改用 MP3 轉檔。',
-  DECODE:'手機無法解碼這個影片的聲音，請換一個檔案試試。',
+  DECODE:'手機無法解碼這個檔案的聲音，請換一個檔案試試。',
   EMPTY:'選的範圍裡沒有聲音，請檢查開始和結束時間。',
 };
-async function wake(){try{wlock=await navigator.wakeLock.request('screen');}catch(e){wlock=null;}return wlock;}
-function unwake(){if(wlock)try{wlock.release();}catch(e){}wlock=null;}
-// v1.3.1：切到別的 App 回來時，重新要求螢幕恆亮、重新播背景聲音；辨識中則開始偵測是否卡住
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible')return;
-  if(busy||tbusy){if(!wlock||wlock.released)wake();}
-  if(tbusy){
-    keepAlive(true);
-    lastProg=Date.now();stallArmed=true;
-    const n=$('tnote');n.textContent='辨識期間請留在這個畫面，切到別的 App 手機會暫停辨識。若卡住會自動接著做。';n.hidden=false;
-  }
-});
+const isReadErr=e=>e&&(e.name==='NotReadableError'||e.name==='NotFoundError'||/could not be read|could not be found/i.test(e.message||''));
 
-$('go').onclick=async()=>{
-  if(!file||busy)return;
-  busy=true;$('go').disabled=true;$('result').hidden=true;setBar(0);updTrim();
-  await wake();
-  const base='音檔_'+fileStamp(file);
-  const suffix=(tS>0||tE!=null)?'_'+fmtT(tS).replace(/[:.]/g,'')+'-'+fmtT(tE==null?dur:tE).replace(/[:.]/g,''):'';
-  const t0=performance.now();
-  try{
-    let parts,ext,type,note='';
-    if(fmt()==='aac'){
-      try{
-        setStatus('取出音軌中…');
-        if(typeof MP4Box==='undefined')throw new Error('PARSE');
-        if(!await isMP4(file))throw new Error('NOT_MP4');
-        parts=(await extractAAC(file,{start:tS,end:tE==null?Infinity:tE,onProgress:setBar})).frames;
-        ext='aac';type='audio/aac';
-      }catch(e){
-        if(e.message==='NO_AUDIO'||e.message==='EMPTY')throw e;
-        note=ERR[e.message]||ERR.PARSE;setStatus(note);parts=null;
-      }
-    }
-    if(!parts){
-      if(typeof lamejs==='undefined')throw new Error('LIB');
-      const q=document.querySelector('input[name=q]:checked').value;
-      parts=await toMP3(file,{start:tS,end:rangeEnd(),mono:q==='64m',kbps:q==='64m'?64:128,onProgress:setBar});
-      ext='mp3';type='audio/mpeg';
-    }
-    outBlob=new Blob(parts,{type});outName=base+suffix+'.'+ext;
-    if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(outBlob);
-    $('aud').src=outURL;$('dl').href=outURL;$('dl').setAttribute('download',outName);
-    $('outname').textContent=outName+'　'+fmtSize(outBlob.size);
-    let canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([outBlob],outName,{type})]}));}catch(e){}
-    $('share').hidden=!canShare;
-    $('result').hidden=false;setBar(1);
-    setStatus((note?note+' ':'')+'完成，花了 '+((performance.now()-t0)/1000).toFixed(1)+' 秒。','ok');
-  }catch(e){
-    setBar(0);
-    setStatus(e.message==='LIB'?'轉檔元件沒有載入，請確認網路後重新整理頁面。':(ERR[e.message]||('轉檔失敗：'+(e.message||e)+'。影片太大時手機記憶體可能不夠，可以縮短範圍或改用 AAC。'))+(e.detail?'（代碼：'+e.detail+'）':''),'err');
-  }finally{busy=false;$('go').disabled=!file;updTrim();unwake();}
-};
-$('share').onclick=async()=>{
-  try{await navigator.share({files:[new File([outBlob],outName,{type:outBlob.type})],title:outName});}
-  catch(e){if(e.name!=='AbortError')setStatus('分享沒有成功，請改用「下載音檔」。','err');}
-};
-
-/* ---------- 逐字稿（Whisper，在手機上執行） ---------- */
-let asr=null,asrKey='',asrDevice='';
-const toTW=(typeof OpenCC!=='undefined')?OpenCC.Converter({from:'cn',to:'tw'}):(s=>s);
-// v1.3.2：載入模型期間標記，給卡住偵測用
-async function loadASR(model,forceWasm){
-  loadingModel=true;lastProg=Date.now();
-  try{return await loadASR0(model,forceWasm);}finally{loadingModel=false;}
-}
-async function loadASR0(model,forceWasm){
-  const key=model+(forceWasm?'|wasm':'');const gen=++loadGen;
-  if(asr&&asrKey===key)return asr;
-  setTStatus('載入語音辨識元件…');
-  const T=await import(TF_URL);
-  T.env.allowLocalModels=false;
-  const files={};
-  let cached=false;
-  try{const c=await caches.open('transformers-cache');const ks=await c.keys();cached=ks.some(r=>r.url.includes(model+'/')&&/\.onnx/.test(r.url));}catch(e){}
-  const cb=p=>{
-    lastProg=Date.now();
-    if(p.status==='progress'&&p.total){files[p.file]=[p.loaded,p.total];
-      let a=0,b=0;for(const k in files){a+=files[k][0];b+=files[k][1];}
-      const pct=Math.round(a/b*100);
-      if(cached)setTStatus('從手機載入模型（不用網路）'+pct+'%');
-      else setTStatus('下載模型（只有第一次）'+pct+'%　'+fmtSize(a)+' / '+fmtSize(b));
-      setTBar(a/b);
-      if(pct>=100)setTStatus('模型準備中，馬上開始辨識…');}
-  };
-  asr=null;
-  // 固定用同一個版本的模型（記住上次成功的設定），避免換版本又重新下載
-  const CFG_KEY='audiotool_asrcfg_'+model;
-  let saved=null;try{saved=JSON.parse(localStorage.getItem(CFG_KEY)||'null');}catch(e){}
-  const remember=c=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(c));}catch(e){}};
-  if(!forceWasm&&navigator.gpu&&!(saved&&saved.device==='wasm')){
-    try{
-      const ad=await navigator.gpu.requestAdapter();
-      if(ad){
-        const f16=ad.features&&ad.features.has('shader-f16');
-        const enc=(saved&&saved.enc)||(/large/.test(model)?(f16?'fp16':'q4'):(f16?'fp16':'fp32'));
-        asrTrying='webgpu';
-        const pp=await T.pipeline('automatic-speech-recognition',model,{device:'webgpu',dtype:{encoder_model:enc,decoder_model_merged:'q4'},progress_callback:cb});
-        if(gen!==loadGen)throw new Error('ABANDONED');asr=pp;
-        asrDevice='webgpu';remember({device:'webgpu',enc});
-      }
-    }catch(e){asr=null;if(e.message==='ABANDONED')throw e;}
-  }
-  if(!asr){
-    try{T.env.backends.onnx.wasm.proxy=true;}catch(e){}
-    asrTrying='wasm';
-    const pw=await T.pipeline('automatic-speech-recognition',model,{device:'wasm',dtype:'q8',progress_callback:cb});
-    if(gen!==loadGen)throw new Error('ABANDONED');asr=pw;
-    asrDevice='wasm';if(!forceWasm)remember({device:'wasm'});
-  }
-  asrKey=key;return asr;
-}
-function fileStamp(f){
-  const n=(f&&f.name)||'';
-  const m=n.match(/(20\d{6})[_-]?(\d{4})/);
-  if(m)return m[1]+'_'+m[2];
-  const m2=n.match(/(?:^|\D)(\d{2})(\d{2})(\d{2})[_-](\d{2})(\d{2})\d{0,2}(?:\D|$)/);
-  if(m2&&+m2[2]>=1&&+m2[2]<=12&&+m2[3]>=1&&+m2[3]<=31)return '20'+m2[1]+m2[2]+m2[3]+'_'+m2[4]+m2[5];
-  const d=new Date(f&&f.lastModified||Date.now()),z=n=>String(n).padStart(2,'0');
-  return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes());
-}
-const cleanName=s=>(s||'').replace(/[\\/:*?"<>|\r\n]+/g,'').trim().slice(0,80);
-let tnameEdited=false;
-function suggestTName(){
-  const text=lines.map(l=>l.text).join('');
-  const title=text.replace(/[^\u4e00-\u9fffA-Za-z0-9]+/g,'').slice(0,12);
-  return '逐字稿_'+fileStamp(file)+(title?'_'+title:'');
-}
-function tFileName(){return (cleanName($('tname').value)||suggestTName())+'.txt';}
-function normT(s){return s.replace(/[\s，。、,.!！?？…~～]+/g,'');}
-function isBracketOnly(t){return /^[\(（\[【][^\)）\]】]{0,12}[\)）\]】]$/.test(normT(t));}
-function displayLines(raw){
-  // 1) 去掉只有括號的字、連續重複的短句
-  const a=[];
-  for(const l of raw){
-    const t=(l.text||'').trim();if(!t||isBracketOnly(t))continue;
-    const p=a[a.length-1];
-    if(p&&normT(p.text)===normT(t)&&normT(t).length<=6)continue;
-    a.push({t:l.t,text:t,end:l.t});
-  }
-  // 2) 碎句合併成完整句子
-  const out=[];
-  for(const l of a){
-    const g=out[out.length-1],len=normT(l.text).length;
-    if(g&&l.t-g.end<4&&(normT(g.text).length<14||len<=3)&&normT(g.text).length+len<=60){
-      g.text+=(/[，。、,.!！?？]$/.test(g.text)?'':'，')+l.text;g.end=l.t;
-    }else out.push({t:l.t,text:l.text,end:l.t});
-  }
-  return out.map(g=>({t:g.t,text:g.text}));
-}
-function renderT(){
-  const show=$('showTime').checked;
-  const txt=displayLines(lines).map(l=>show?'['+fmtTs(l.t)+'] '+l.text:l.text).join('\n');
-  $('ttext').value=txt;
-  if(txtURL)URL.revokeObjectURL(txtURL);
-  txtURL=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/plain;charset=utf-8'}));
-  if(!tnameEdited)$('tname').value=suggestTName();
-  $('tdl').href=txtURL;$('tdl').setAttribute('download',tFileName());
-  $('tdl').textContent='下載 .txt';
-  saveLast();
-}
-/* ---------- 自動保存上一份逐字稿（跳出 App 也不會不見） ---------- */
-const LAST_KEY='audiotool_last_transcript';
-let restored=null,tDone=false;
-function curMeta(){
-  if(file)return {source:file.name,stamp:fileStamp(file),duration:fmtTs(Math.max(0,(tE==null?dur:tE)-tS))};
-  return restored?{source:restored.source,stamp:restored.stamp,duration:restored.duration}:{source:'',stamp:fileStamp(null),duration:''};
-}
-let resumeFrom=null,asrPos=0,asrSig=null,asrRange=null,asrModel='',asrLang='';
-function saveLast(){
-  if(!lines.length&&!asrPos)return;
-  try{localStorage.setItem(LAST_KEY,JSON.stringify({lines,name:$('tname').value,edited:tnameEdited,done:tDone,
-    savedAt:Date.now(),pos:asrPos,sig:asrSig,range:asrRange,model:asrModel,lang:asrLang,...curMeta()}));}catch(e){}
-}
-function canResume(f){
-  const d=restored;
-  return !!(d&&!d.done&&d.pos&&d.sig&&f&&d.sig.name===f.name&&d.sig.size===f.size);
-}
-function showResume(){
-  const b=$('tresume');
-  if(canResume(file)&&!tbusy){b.hidden=false;b.textContent='從 '+fmtTs(restored.pos)+' 接著做';}else b.hidden=true;
-}
-function restoreLast(){
-  let d=null;try{d=JSON.parse(localStorage.getItem(LAST_KEY)||'null');}catch(e){}
-  if(!d||((!d.lines||!d.lines.length)&&!d.pos))return;
-  restored=d;lines=d.lines||[];tnameEdited=true;$('tname').value=d.name||'';
-  renderT();$('tresult').hidden=false;
-  const when=new Date(d.savedAt||Date.now()),z=n=>String(n).padStart(2,'0');
-  const last=lines[lines.length-1];
-  setTStatus('已還原上次的逐字稿（'+(d.source||'')+'，'+(when.getMonth()+1)+'/'+when.getDate()+' '+z(when.getHours())+':'+z(when.getMinutes())+'）'+
-    (d.done?'':'。上次辨識沒做完，做到 '+fmtTs(d.pos||(last?last.t:0))+'。重新選同一支影片，就會出現「接著做」的按鈕。'),'ok');
-}
-$('showTime').addEventListener('change',renderT);
-try{const v=localStorage.getItem('audiotool_enh');if(v!==null)$('enh').checked=v==='1';}catch(e){}
-$('enh').addEventListener('change',()=>{try{localStorage.setItem('audiotool_enh',$('enh').checked?'1':'0');}catch(e){}});
-$('tname').addEventListener('input',()=>{tnameEdited=true;saveLast();$('tdl').setAttribute('download',tFileName());});
-$('tdl').addEventListener('click',()=>{setTimeout(()=>{$('tdl').textContent='已下載 ✓';},300);backupToSheet();});
-$('tshare').onclick=async()=>{
-  const txt=$('ttext').value;if(!txt)return;
-  const f=new File(['\ufeff'+txt],tFileName(),{type:'text/plain'});
-  try{
-    if(!(navigator.canShare&&navigator.canShare({files:[f]})))throw new Error('NOSHARE');
-    await navigator.share({files:[f],title:f.name});
-  }catch(e){if(e.name!=='AbortError')setTStatus('這支手機無法分享檔案，請改用「下載 .txt」。','err');}
-};
-$('tsheet').onclick=()=>backupToSheet(true);
-
-// Whisper 在沒有人聲時常會「幻聽」出這類字，過濾掉
-function isHallucination(t){
-  if(isBracketOnly(t))return true;
-  const x=t.replace(/[\s。，、.!！?？…]+/g,'');
-  return /^[\(（\[【]?(字幕|中文字幕|字幕由.*|字幕志願者.*|請不吝點贊.*|請訂閱.*|訂閱.*|謝謝觀看|感謝觀看|謝謝收看|謝謝大家|謝謝|明鏡與點點欄目|Amaraorg.*|Thankyouforwatching|Thanksforwatching|Subscribe.*)[\)）\]】]?$/i.test(x);
-}
-// 重複字串（例如「便便便便…」）壓縮成最多 3 次
-function collapseRepeats(t){return t.replace(/(.{1,6}?)\1{3,}/g,'$1$1$1');}
-function isRepetitive(t){const c=collapseRepeats(t);return t.length>20&&c.length<t.length*0.6;}
-async function runASR(model,lang,forceWasm,id){
-  const alive=()=>{if(id!==runId)throw new Error('ABANDONED');};
-  const pipe=await loadASR(model,forceWasm);alive();
-  const RATE=16000,WIN=30*RATE,total=Math.max(1,(tE==null?dur:tE)-tS);
-  const enh=$('enh').checked;
-  const opts={task:'transcribe',return_timestamps:true};if(lang)opts.language=lang;
-  const from=resumeFrom!=null?resumeFrom:tS;
-  const it=pcmBlocks(file,{start:from,end:rangeEnd(),rate:RATE,secsPerBlock:120,onExtract:p=>setTBar(p*.05)})[Symbol.asyncIterator]();
-  // 頭尾各補一小段靜音，避免第一句、最後一句的字被吃掉
-  const PADH=Math.round(RATE*0.6),PADT=RATE;
-  let buf=new Float32Array(PADH),base=from-PADH/RATE,cur=0,ended=false;
-  const fill=async()=>{
-    while(!ended&&buf.length-cur<WIN){
-      const r=await it.next();
-      if(r.done){ended=true;const m=new Float32Array(buf.length-cur+PADT);m.set(buf.subarray(cur));base+=cur/RATE;cur=0;buf=m;break;}
-      const b=r.value,n=b.L.length;
-      let mono=new Float32Array(n);
-      if(b.R===b.L)mono.set(b.L);else for(let k=0;k<n;k++)mono[k]=(b.L[k]+b.R[k])*.5;
-      if(enh){setTStatus('加強人聲處理中…');await tick();mono=enhanceVoice(mono,RATE,{maxGain:1});}
-      const m=new Float32Array(buf.length-cur+n);m.set(buf.subarray(cur));m.set(mono,buf.length-cur);
-      base+=cur/RATE;cur=0;buf=m;
-    }
-  };
-  const run=async(x,extra)=>{const s0=Date.now();const r=await pipe(x,extra?{...opts,...extra}:opts);alive();segMs=Math.max(segMs,Date.now()-s0);lastProg=Date.now();stallArmed=false;return r||{};};
-  setTStatus('讀取聲音中…');
-  while(!stopFlag){
-    await fill();alive();
-    const avail=buf.length-cur;
-    if(avail<RATE*0.5)break;
-    const n=Math.min(WIN,avail),isLast=ended&&cur+n>=buf.length;
-    const seg=buf.subarray(cur,cur+n),t0=base+cur/RATE;
-    let e=0,pk=0;for(let i=0;i<n;i++){const v=seg[i];e+=v*v;const a=v<0?-v:v;if(a>pk)pk=a;}
-    const rms=Math.sqrt(e/n);
-    let adv=n;
-    if(rms>0.002){
-      let g=Math.min(20,0.08/rms,0.95/(pk||1));if(g<1)g=1;
-      const x=g>1.05?seg.map(v=>v*g):seg;
-      let r=await run(x);
-      if(isRepetitive(r.text||'')){const r2=await run(x,{repetition_penalty:1.3});if(!isRepetitive(r2.text||'')||(r2.text||'').length<(r.text||'').length)r=r2;}
-      let ch=(r.chunks&&r.chunks.length)?r.chunks.filter(c=>(c.text||'').trim()):[{timestamp:[0,null],text:r.text||''}];
-      // 最後一句通常被 30 秒切斷：先不收，下一段從這句開頭重聽
-      if(!isLast&&ch.length>1){
-        const lc=ch[ch.length-1],st=lc.timestamp&&lc.timestamp[0];
-        if(st!=null&&st>5&&st<29){ch=ch.slice(0,-1);adv=Math.round(st*RATE);}
-      }
-      for(const c of ch){
-        let text=collapseRepeats(toTW((c.text||'').trim()));
-        if(!text||isHallucination(text))continue;
-        const ts=(c.timestamp&&c.timestamp[0]!=null)?c.timestamp[0]:0;
-        lines.push({t:Math.max(from,t0+ts),text});
-      }
-      if(lines.length){renderT();$('tresult').hidden=false;}
-    }
-    cur+=adv;asrPos=base+cur/RATE;saveLast();
-    const done=base+cur/RATE-tS;
-    setTBar(.05+.95*Math.min(1,done/total));
-    setTStatus('辨識中… '+fmtTs(done)+' / '+fmtTs(total)+(asrDevice==='webgpu'?'（GPU 加速）':''));
-    if(isLast)break;
-  }
-}
-
-// v1.3.1：卡住偵測。回到畫面後若一直沒有進度，就判定卡住
-function watchdog(id){
-  let h;
-  const p=new Promise((_,rej)=>{h=setInterval(()=>{
-    if(id!==runId){clearInterval(h);return;}
-    if(document.visibilityState!=='visible')return;
-    const idle=Date.now()-lastProg;
-    if(stopFlag&&idle>8000){clearInterval(h);rej(new Error('STOPPED'));return;}
-    if(loadingModel&&idle>90000){clearInterval(h);rej(new Error('STALL_LOAD'));return;}
-    if(!loadingModel&&stallArmed&&idle>Math.max(30000,segMs*3)){clearInterval(h);rej(new Error('STALL'));}
-  },2000);});
-  p.stop=()=>clearInterval(h);
-  return p;
-}
-async function startTranscribe(resume){
-  if(!file||tbusy)return;
-  let from=null;
-  if(resume&&canResume(file)){
-    const d=restored;lines=d.lines||[];from=d.pos;
-    if(d.range){tS=d.range[0];tE=d.range[1];}
-    if(d.model)$('model').value=d.model;if(d.lang!=null)$('lang').value=d.lang;
-    tnameEdited=!!d.edited;if(d.name)$('tname').value=d.name;
-  }else{lines=[];tnameEdited=false;}
-  tbusy=true;stopFlag=false;$('tgo').disabled=true;$('tresume').hidden=true;$('tstop').hidden=false;$('tstop').disabled=false;
-  $('lang').disabled=$('model').disabled=true;updTrim();
-  tDone=false;restored=null;renderT();$('tresult').hidden=!lines.length;setTBar(0);
-  const model=$('model').value,lang=$('lang').value;
-  asrSig={name:file.name,size:file.size};asrRange=[tS,tE];asrModel=model;asrLang=lang;asrPos=from||tS;resumeFrom=from;
-  await wake();const t0=performance.now();keepAlive(true);
-  segMs=0;stallArmed=false;lastProg=Date.now();$('tnote').hidden=true;gpuUI();
-  try{
-    let force=false,retry=0;
-    for(;;){
-      const id=++runId,wd=watchdog(id);
-      try{await Promise.race([runASR(model,lang,force,id),wd]);wd.stop();break;}
-      catch(e){
-        wd.stop();runId++;
-        if(e.message==='STOPPED')break;
-        const loadStall=e.message==='STALL_LOAD',stall=loadStall||e.message==='STALL',gpuFail=asrDevice==='webgpu'&&!ERR[e.message];
-        if(stopFlag||!(stall||gpuFail)||retry>=3)throw e;
-        retry++;force=true;segMs=0;stallArmed=false;lastProg=Date.now();
-        if(stall){asr=null;asrKey='';loadGen++;}
-        // GPU 載入模型卡住：記住這支手機改用一般模式，之後不再卡在同一步
-        if(loadStall&&asrTrying==='webgpu')try{localStorage.setItem('audiotool_asrcfg_'+model,JSON.stringify({device:'wasm'}));}catch(e){}
-        resumeFrom=asrPos;saveLast();
-        setTStatus(loadStall?(asrTrying==='webgpu'?'GPU 載入模型卡住，改用一般模式重新載入（這支手機之後都用一般模式）…':'載入模型卡住，重新載入…'):
-          ((stall?'辨識卡住了':'GPU 加速失敗')+'，改用一般模式從 '+fmtTs(asrPos)+' 接著做…'));
-        await new Promise(r=>setTimeout(r,500));
-      }
-    }
-    modelStatus();setTBar(1);tDone=!stopFlag;if(tDone)asrPos=0;saveLast();
-    const secs=Math.round((performance.now()-t0)/1000);
-    if(!lines.length)setTStatus(stopFlag?'已停止，還沒有辨識到文字。':'沒有辨識到說話的聲音。如果錄音裡確實有人說話，可以把語言改成「自動判斷」再試一次。','err');
-    else setTStatus((stopFlag?'已停止，保留目前的文字（之後可以按「接著做」繼續）。':'完成！')+'共 '+displayLines(lines).length+' 句，花了 '+fmtTs(secs)+'。','ok');
-  }catch(e){
-    setTStatus((ERR[e.message]&&e.message!=='NOT_AAC'&&e.message!=='NOT_MP4'&&e.message!=='PARSE'?ERR[e.message]:
-      ('逐字稿失敗：'+(e.message||e)+'。請確認網路（第一次要下載模型），或縮短範圍再試。'))+(e.detail?'（代碼：'+e.detail+'）':''),'err');
-  }finally{
-    tbusy=false;$('tgo').disabled=!file;$('tstop').hidden=true;$('lang').disabled=$('model').disabled=false;updTrim();
-    unwake();runId++;stallArmed=false;gpuUI();
-    keepAlive(false);
-  }
-}
-$('tgo').onclick=()=>startTranscribe(false);
-$('tresume').onclick=()=>startTranscribe(true);
-/* ---------- 背景保持運作：播放聽不到的聲音，讓 Chrome 比較不會暫停 ---------- */
+/* ---------- 螢幕恆亮、背景保持運作 ---------- */
+let wlock=null;
+async function wake(){if(wlock&&!wlock.released)return;try{wlock=await navigator.wakeLock.request('screen');}catch(e){wlock=null;}}
+// 擷取音檔和逐字稿都結束了才放掉，不會互相影響
+function unwake(){if(busy||tbusy)return;if(wlock)try{wlock.release();}catch(e){}wlock=null;}
 let kaAudio=null;
-function keepAlive(on){
+function keepAlive(on){ // 播放聽不到的聲音，讓 Chrome 比較不會暫停
   try{
     if(on){
       if(!kaAudio){
@@ -971,11 +1013,573 @@ function keepAlive(on){
     }else if(kaAudio){kaAudio.pause();}
   }catch(e){}
 }
-$('tstop').onclick=()=>{stopFlag=true;tDone=false;$('tstop').disabled=true;setTStatus('正在停止（目前這一段辨識完就停）…');lastProg=Date.now();};
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'){flushSave();return;}
+  if(busy||tbusy)wake();
+  if(tbusy){
+    keepAlive(true);lastProg=Date.now();wasAway=true;
+    const n=$('tnote');n.textContent='辨識期間請留在這個畫面，切到別的 App 手機會暫停辨識。卡住的話會自動接著做。';n.hidden=false;
+  }
+});
 
-const GLOSS_KEY='audiotool_gloss';
-try{$('gloss').value=localStorage.getItem(GLOSS_KEY)||'';}catch(e){}
-$('gloss').addEventListener('input',()=>{try{localStorage.setItem(GLOSS_KEY,$('gloss').value);}catch(e){}});
+/* ---------- 擷取音檔 ---------- */
+$('go').onclick=async()=>{
+  if(!file||busy)return;
+  const f=file;busy=true;ui();$('result').hidden=true;setBar(0);updTrim();
+  await wake();
+  const base='音檔_'+fileStamp(f);
+  const suffix=(tS>0||tE!=null)?'_'+fmtT(tS).replace(/[:.]/g,'')+'-'+fmtT(tE==null?dur:tE).replace(/[:.]/g,''):'';
+  const t0=performance.now();
+  try{
+    let parts,ext,type,note='';
+    if(fmt()==='aac'){
+      try{
+        setStatus('取出音軌中…');
+        if(typeof MP4Box==='undefined')throw new Error('PARSE');
+        if(!await isMP4(f))throw new Error('NOT_MP4');
+        parts=(await extractAAC(f,{start:tS,end:tE==null?Infinity:tE,onProgress:setBar})).frames;
+        ext='aac';type='audio/aac';
+      }catch(e){
+        if(e.message==='NO_AUDIO'||e.message==='EMPTY'||isReadErr(e))throw e;
+        note=ERR[e.message]||ERR.PARSE;setStatus(note);parts=null;
+      }
+    }
+    if(!parts){
+      if(typeof lamejs==='undefined')throw new Error('LIB');
+      const q=document.querySelector('input[name=q]:checked').value;
+      parts=await toMP3(f,{start:tS,end:rangeEnd(),mono:q==='64m',kbps:q==='64m'?64:128,onProgress:setBar});
+      ext='mp3';type='audio/mpeg';
+    }
+    outBlob=new Blob(parts,{type});outName=base+suffix+'.'+ext;
+    if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(outBlob);
+    $('aud').src=outURL;$('dl').href=outURL;$('dl').setAttribute('download',outName);
+    $('outname').textContent=outName+'　'+fmtSize(outBlob.size);
+    let canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([outBlob],outName,{type})]}));}catch(e){}
+    $('share').hidden=!canShare;
+    $('result').hidden=false;setBar(1);
+    setStatus((note?note+' ':'')+'完成，花了 '+((performance.now()-t0)/1000).toFixed(1)+' 秒。','ok');
+  }catch(e){
+    setBar(0);
+    setStatus(e.message==='LIB'?'轉檔元件沒有載入，請確認網路後重新整理頁面。':isReadErr(e)?'讀不到這個檔案，請重新選一次。':
+      (ERR[e.message]||('轉檔失敗：'+(e.message||e)+'。影片太大時手機記憶體可能不夠，可以縮短範圍或改用 AAC。'))+(e.detail?'（代碼：'+e.detail+'）':''),'err');
+  }finally{busy=false;ui();updTrim();unwake();}
+};
+$('share').onclick=async()=>{
+  try{await navigator.share({files:[new File([outBlob],outName,{type:outBlob.type})],title:outName});}
+  catch(e){if(e.name!=='AbortError')setStatus('分享沒有成功，請改用「下載音檔」。','err');}
+};
+
+/* ---------- 語音辨識核心（Whisper）：放在獨立的 Worker，卡住時可以整個關掉重來 ---------- */
+function asrHost(TF_URL){ // 這個函式在 Worker 裡執行
+  let pipe=null;const last={};
+  const send=m=>self.postMessage(m);
+  self.onmessage=async e=>{
+    const m=e.data;
+    try{
+      if(m.t==='load'){
+        const T=await import(TF_URL);
+        T.env.allowLocalModels=false;
+        const w=T.env.backends.onnx.wasm;w.proxy=false;w.numThreads=m.threads;
+        pipe=await T.pipeline('automatic-speech-recognition',m.model,{device:m.device,dtype:m.dtype,progress_callback:p=>{
+          if(p.status!=='progress'||!p.total)return send({t:'beat'});
+          const n=Date.now();if(p.loaded<p.total&&n-(last[p.file]||0)<150)return;last[p.file]=n;
+          send({t:'prog',file:p.file,loaded:p.loaded,total:p.total});}});
+        send({t:'ok',id:m.id});
+      }else{
+        const r=await pipe(m.x,m.opts)||{};
+        send({t:'ok',id:m.id,text:r.text||'',chunks:r.chunks||null});
+      }
+    }catch(err){send({t:'err',id:m.id,msg:String((err&&err.message)||err)});}
+  };
+}
+const ASR={w:null,key:'',device:'',threads:1,seq:0,wait:new Map(),prog:null,idle:0};
+let lastProg=0,stopAt=0,phase='',segMax=0,segN=0,runId=0,wasAway=false;
+const beat=p=>{lastProg=Date.now();if(p)phase=p;};
+function asrKill(){
+  if(ASR.w)ASR.w.terminate();ASR.w=null;ASR.key='';ASR.prog=null;
+  for(const q of ASR.wait.values())q.no(new Error('KILLED'));ASR.wait.clear();
+}
+const asrUrl={};
+const f32=s=>[...new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)];
+function asrSpawn(sv){
+  const k=sv?'sv':'tf',src=()=>sv?'('+svHost+')('+JSON.stringify({db:SV_DB,files:SV_FILES})+',('+svCore+')('+JSON.stringify([f32(SV_NEG),f32(SV_INV)]).slice(1,-1)+'))':'('+asrHost+')('+JSON.stringify(TF_URL)+')';
+  asrUrl[k]=asrUrl[k]||URL.createObjectURL(new Blob([src()],{type:'text/javascript'}));
+  const w=ASR.w=new Worker(asrUrl[k],{type:'module'});
+  w.onmessage=e=>{const m=e.data;if(w!==ASR.w)return;beat();
+    if(m.t==='prog'&&ASR.prog)ASR.prog(m);
+    const q=ASR.wait.get(m.id);if(q&&(m.t==='ok'||m.t==='err')){ASR.wait.delete(m.id);m.t==='ok'?q.ok(m):q.no(new Error(m.msg));}};
+  w.onerror=e=>{if(w!==ASR.w)return;const x=new Error(e.message||'WORKER');for(const q of ASR.wait.values())q.no(x);ASR.wait.clear();};
+}
+function asrCall(m,tr){return new Promise((ok,no)=>{const id=++ASR.seq;ASR.wait.set(id,{ok,no});ASR.w.postMessage({...m,id},tr||[]);});}
+
+const cfgKey=m=>'audiotool_asrcfg_'+m;
+const cfgGet=m=>{try{return JSON.parse(ls.get(cfgKey(m),'null'));}catch(e){return null;}};
+const cfgSet=(m,c)=>ls.set(cfgKey(m),JSON.stringify(c));
+const NET_RE=/failed to fetch|network ?error|dynamically imported|occurred while trying to load|could not locate file|load failed|ERR_/i;
+const SUF={fp32:'',fp16:'_fp16',q8:'_quantized',q4:'_q4'};
+// 這個模式要用的模型檔，手機裡是不是都有了（GPU 版和一般版是不同的檔案）
+async function hasModel(model,names){
+  try{const ks=(await(await caches.open('transformers-cache')).keys()).map(r=>r.url);
+    return names.every(n=>ks.some(u=>u.includes('/'+model+'/')&&u.endsWith('/'+n+'.onnx')));}catch(e){return false;}
+}
+const cores=()=>self.crossOriginIsolated?Math.min(4,Math.max(1,Math.ceil((navigator.hardwareConcurrency||1)/2))):1;
+async function loadSV(mode){ // 中文新引擎：不用 GPU
+  const threads=mode.one?1:cores(),key=SV+'|'+threads;ASR.device='wasm';ASR.threads=threads;
+  if(ASR.w&&ASR.key===key)return;
+  asrKill();setTStatus('載入中文新引擎…');asrSpawn(true);
+  ASR.prog=m=>{const p=m.loaded/m.total;setTBar(p);
+    setTStatus(p>=1?'模型準備中，馬上開始辨識…':m.re?'網路不穩，重新連線中…（已下載 '+Math.floor(p*100)+'%）':m.dl?'下載中文新引擎（只有第一次，建議用 Wi-Fi）'+Math.floor(p*100)+'%　'+fmtSize(m.loaded)+' / '+fmtSize(m.total):'從手機載入模型（不用網路）'+Math.floor(p*100)+'%');};
+  await asrCall({t:'load',threads});ASR.prog=null;ASR.key=key;
+}
+async function loadASR(model,mode){
+  if(model===SV)return loadSV(mode);
+  const saved=cfgGet(model);let dev='wasm',enc='';
+  if(!mode.wasm&&navigator.gpu&&!(saved&&saved.device==='wasm')){
+    let ad=null;try{ad=await navigator.gpu.requestAdapter();}catch(e){}
+    if(ad){const f16=ad.features&&ad.features.has('shader-f16');dev='webgpu';
+      enc=(saved&&saved.enc)||(/large/.test(model)?(f16?'fp16':'q4'):(f16?'fp16':'fp32'));}
+  }
+  const threads=dev==='wasm'&&!mode.one?cores():1,key=[model,dev,enc,threads].join('|');
+  ASR.device=dev;ASR.threads=threads;
+  if(ASR.w&&ASR.key===key)return;
+  asrKill();setTStatus('載入語音辨識元件…');
+  const gpu=dev==='webgpu',have=await hasModel(model,gpu?['encoder_model'+SUF[enc],'decoder_model_merged'+SUF.q4]:['encoder_model'+SUF.q8,'decoder_model_merged'+SUF.q8]);
+  asrSpawn();
+  const fs={};
+  ASR.prog=m=>{fs[m.file]=[m.loaded,m.total];let a=0,b=0;for(const k in fs){a+=fs[k][0];b+=fs[k][1];}
+    const pct=Math.round(a/b*100);setTBar(a/b);
+    setTStatus(pct>=100?'模型準備中，馬上開始辨識…':have?'從手機載入模型（不用網路）'+pct+'%':'下載'+(gpu?'':'一般模式的')+'模型（只有第一次，建議用 Wi-Fi）'+pct+'%　'+fmtSize(a)+' / '+fmtSize(b));};
+  try{await asrCall({t:'load',model,device:dev,dtype:gpu?{encoder_model:enc,decoder_model_merged:'q4'}:'q8',threads});}
+  catch(e){
+    // 手機的 GPU 不能用這個模型：改用一般模式並記住（網路中斷不算）
+    if(gpu&&e.message!=='KILLED'&&!NET_RE.test(e.message)){cfgSet(model,{device:'wasm'});return loadASR(model,{...mode,wasm:true});}
+    throw e;
+  }
+  ASR.prog=null;ASR.key=key;
+  if(gpu)cfgSet(model,{device:'webgpu',enc});
+}
+
+/* ---------- 逐字稿內容 ---------- */
+let rec=null;        // 畫面上這一份
+let hist=[];         // 最近 10 份，新的在前面
+const HIST_MAX=10;
+const sameSig=(r,f)=>!!(r&&r.sig&&f&&r.sig.name===f.name&&r.sig.size===f.size);
+const hasText=r=>!!(r&&(r.lines.length||r.base||r.edoc));
+function newRec(f){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  return{id,at:Date.now(),savedAt:Date.now(),lines:[],base:null,edoc:null,name:'',named:false,done:false,pos:0,
+    sig:{name:f.name,size:f.size},area:fileArea,range:[tS,tE],model:$('model').value,lang:$('lang').value,enh:$('enhAsr').checked,
+    source:f.name,stamp:fileStamp(f),duration:'',via:'',sent:0,fixed:0};}
+const toTW=(typeof OpenCC!=='undefined')?OpenCC.Converter({from:'cn',to:'tw'}):(s=>s);
+function normT(s){return s.replace(/[\s，。、,.!！?？…~～]+/g,'');}
+function isBracketOnly(t){return /^[\(（\[【][^\)）\]】]{0,12}[\)）\]】]$/.test(normT(t));}
+function displayLines(raw){
+  // 1) 去掉只有括號的字、連續重複的短句
+  const a=[];
+  for(const l of raw){
+    const t=(l.text||'').trim();if(!t||isBracketOnly(t))continue;
+    const p=a[a.length-1];
+    if(p&&normT(p.text)===normT(t)&&normT(t).length<=6)continue;
+    a.push({t:l.t,text:t,end:l.t,go:l.go});
+  }
+  // 2) 碎句合併成完整句子
+  const out=[];
+  for(const l of a){
+    const g=out[out.length-1],len=normT(l.text).length;
+    if(g&&(g.go||l.t-g.end<4&&(normT(g.text).length<14||len<=3))&&normT(g.text).length+len<=60){
+      g.text+=(/[，。、,.!！?？]$/.test(g.text)?'':'，')+l.text;g.end=l.t;g.go=l.go;
+    }else out.push({t:l.t,text:l.text,end:l.t,go:l.go});
+  }
+  return out.map(g=>({t:g.t,text:g.text}));
+}
+// 每一行 {ts:'00:12',text}。改過的（edoc）以改過的為準；接著做時，改過的留在前面（base）
+function docOf(r){
+  if(r.edoc)return r.edoc;
+  const a=displayLines(r.lines).map(l=>({ts:fmtTs(l.t),text:fixText(l.text)}));
+  return r.base?r.base.concat(a):a;
+}
+const docText=(r,show)=>docOf(r).map(l=>show&&l.ts?'['+l.ts+'] '+l.text:l.text).join('\n');
+const parseLine=s=>{const m=s.match(/^\[(\d+:\d\d(?::\d\d)?)\]\s?/);return m?{ts:m[1],text:s.slice(m[0].length)}:{ts:'',text:s};};
+// 沒顯示時間時修改：沒動到的行保留原本的時間
+function keepTs(old,now){
+  let a=0;while(a<old.length&&a<now.length&&old[a].text===now[a])a++;
+  let b=0;while(b<old.length-a&&b<now.length-a&&old[old.length-1-b].text===now[now.length-1-b])b++;
+  const mid=old.slice(a,old.length-b);
+  return now.map((t,i)=>i<a?old[i]:i>=now.length-b?old[old.length-now.length+i]:{ts:mid[i-a]?mid[i-a].ts:'',text:t});
+}
+function suggestTName(r){
+  const title=docOf(r).slice(0,4).map(l=>l.text).join('').replace(/[^\u4e00-\u9fffA-Za-z0-9]+/g,'').slice(0,12);
+  return'逐字稿_'+r.stamp+(title?'_'+title:'');
+}
+const cleanName=s=>(s||'').replace(/[\\/:*?"<>|\r\n]+/g,'').trim().slice(0,80);
+const baseName=r=>cleanName(r.name)||suggestTName(r);
+function renderT(){
+  const on=hasText(rec);$('tresult').hidden=!on;if(!on)return;
+  const t=$('ttext'),y=t.scrollTop;t.value=docText(rec,$('showTime').checked);t.scrollTop=y;
+  if(!rec.named)rec.name=suggestTName(rec);
+  if(document.activeElement!==$('tname'))$('tname').value=rec.name;
+  $('tdl').textContent='下載 .txt';
+}
+$('showTime').addEventListener('change',renderT);
+$('ttext').addEventListener('input',()=>{
+  if(!rec||tbusy)return;
+  const now=$('ttext').value.split('\n');
+  rec.edoc=$('showTime').checked?now.map(parseLine):keepTs(docOf(rec),now);
+  $('tdl').textContent='下載 .txt';saveSoon();
+});
+$('tname').addEventListener('input',()=>{if(!rec)return;rec.name=$('tname').value;rec.named=true;saveSoon();});
+
+/* ---------- 錯字對照表 ---------- */
+let fixRe=null,fixTo=[];
+function buildFix(){
+  const it=[];
+  for(const ln of $('fixTab').value.split('\n')){
+    const m=ln.match(/^(.+?)\s*(?:=>|->|→|＝|=)\s*(.+?)\s*$/);if(!m)continue;
+    for(const w of m[1].split(/[、,，]/)){const s=w.trim();if(s&&s!==m[2])it.push([s,m[2]]);}
+  }
+  it.sort((a,b)=>b[0].length-a[0].length);fixTo=it.map(x=>x[1]);
+  fixRe=it.length?new RegExp(it.map(([s])=>{
+    const r=s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s*');
+    return'('+(/^[A-Za-z0-9]/.test(s)?'(?<![A-Za-z0-9])':'')+r+(/[A-Za-z0-9]$/.test(s)?'(?![A-Za-z0-9])':'')+')';}).join('|'),'gi'):null;
+  $('fixSt').textContent=it.length?it.length+' 個錯字':'沒有設定';
+}
+function fixText(s,cnt){return fixRe?s.replace(fixRe,(...a)=>{const i=a.slice(1,1+fixTo.length).findIndex(x=>x!==undefined);if(cnt)cnt.n++;return fixTo[i];}):s;}
+$('fixTab').value=ls.get('audiotool_fixtab','KBase、K base、KB4=CAPEX\n車包站=測包站\n側包=測包');buildFix();
+$('fixTab').addEventListener('input',()=>ls.set('audiotool_fixtab',$('fixTab').value));
+$('fixTab').addEventListener('change',()=>{
+  buildFix();const c={n:0};
+  if(hasText(rec)&&!tbusy){
+    const f=a=>a&&a.map(l=>({ts:l.ts,text:fixText(l.text,c)}));
+    if(rec.edoc)rec.edoc=f(rec.edoc);else{rec.base=f(rec.base);displayLines(rec.lines).forEach(l=>fixText(l.text,c));}
+    renderT();saveSoon();
+  }
+  const m=$('fixMsg');m.className='status ok';m.textContent='已存好。'+(hasText(rec)&&!tbusy?'目前這份逐字稿套用了 '+c.n+' 處。':'');
+});
+
+/* ---------- 模式選單：新引擎只給中文用 ---------- */
+const MODES={[SV]:'新引擎（推薦）','onnx-community/whisper-small':'準確（較慢）','onnx-community/whisper-base':'快速','onnx-community/whisper-large-v3-turbo':'最準確（試驗，約 1.4 GB）'};
+const modeName=v=>(MODES[v]||v||'').replace(/（.*/,'');
+function modeUI(want){
+  const zh=$('lang').value==='chinese',s=$('model'),was=s.value,ks=Object.keys(MODES).filter(k=>zh||k!==SV);
+  const go=want||(zh?(s.dataset.zh==='1'?was:SV):was);
+  s.replaceChildren(...ks.map(k=>el('option',{value:k},(zh&&k!==SV?'舊引擎・':'')+MODES[k])));
+  s.value=ks.includes(go)?go:ks[0];s.dataset.zh=zh?'1':'';
+}
+modeUI();
+
+/* ---------- 常用詞清單 ---------- */
+const toCN=(typeof OpenCCs!=='undefined'&&OpenCCs.Converter)?OpenCCs.Converter({from:'tw',to:'cn'}):(s=>s);
+let terms=[];     // {w:清單上的寫法, v:拿去比對的寫法（模型內部用簡體）}
+function buildTerms(){
+  const seen=new Set();terms=[];
+  for(const s of $('gloss').value.split(/[\n、,，;；]+/)){const w=s.trim().replace(/\s+/g,' ');if(w.length<2||w.length>30||seen.has(w))continue;seen.add(w);terms.push({w,v:[...new Set([toCN(w),w])]});}
+  $('glossSt').textContent=terms.length?terms.length+' 個詞':'沒有設定';
+}
+if(!ls.get('audiotool_gloss_v','')){        // 第一次用：放一些工廠會議常見的詞當範例（自己填過的不動）
+  if(!ls.get('audiotool_gloss','').trim())ls.set('audiotool_gloss','測包站、外檢機、內銀、外銀、銀漿、CAPEX、AOI、SMD、FQC、IPQC、8D report、yield、lead time、cycle time、forecast、gross margin、headcount、downtime、open PO');
+  ls.set('audiotool_gloss_v','1');
+}
+$('gloss').value=ls.get('audiotool_gloss','');buildTerms();
+$('gloss').addEventListener('input',()=>{ls.set('audiotool_gloss',$('gloss').value);buildTerms();});
+
+/* ---------- 保存（IndexedDB，最近 10 份） ---------- */
+let saveT=0;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveRec,400);}
+function flushSave(){if(saveT){clearTimeout(saveT);saveRec();}}
+async function saveRec(){
+  saveT=0;const r=rec;if(!r||(!hasText(r)&&!r.pos))return;
+  r.savedAt=Date.now();
+  if(!hist.includes(r)){hist.unshift(r);while(hist.length>HIST_MAX){const x=hist.pop();DB.del('hist',x.id).catch(()=>{});}}
+  try{await DB.put('hist',r);}catch(e){}
+  paintHist();
+}
+async function loadHist(){
+  // 第一次用新版：把舊版留下的那一份搬進來
+  if(!ls.get('audiotool_hist_v','')){
+    let d=null;try{d=JSON.parse(ls.get('audiotool_last_transcript','null'));}catch(e){}
+    if(d&&d.lines&&d.lines.length){const at=d.savedAt||Date.now();
+      await DB.put('hist',{id:'old'+at,at,savedAt:at,lines:d.lines,base:null,edoc:null,name:d.name||'',named:!!d.name,done:!!d.done||!d.sig,pos:d.pos||0,
+        sig:d.sig||null,area:'',range:d.range||[0,null],model:d.model||'',lang:d.lang==null?'chinese':d.lang,enh:true,source:d.source||'',stamp:d.stamp||'',duration:d.duration||'',via:'',sent:0});}
+    ls.set('audiotool_hist_v','1');
+  }
+  hist=(await DB.all('hist')).sort((a,b)=>b.at-a.at);
+}
+function paintHist(){
+  $('histSt').textContent=hist.length+' 份';
+  $('histList').replaceChildren(...(hist.length?hist.map(r=>el('button',{class:'fitem'+(r===rec?' on':''),onclick:()=>{if(tbusy)return;openRec(r,true);$('s2').scrollIntoView({block:'start'});},...(tbusy?{disabled:''}:{})},
+    el('span',{class:'f1'},baseName(r)),
+    el('span',{class:'f2'},el('span',{},niceTime(timeStamp(r.at))+' 做的'),el('span',{},(r.duration?r.duration+'　':'')+(r.done?'已完成':'做到 '+fmtTs(r.pos)))))):[pText('還沒有紀錄。')]));
+}
+function openRec(r,byUser){
+  flushSave();rec=r;renderT();ui();paintHist();
+  setTBar(0);$('teta').textContent='';
+  const src=r.source?'（'+niceName(r.source)+'，'+niceTime(timeStamp(r.at))+'）':'';
+  setTStatus((byUser?'已打開逐字稿':'已還原上次的逐字稿')+src+'。'+(r.done?'':'做到 '+fmtTs(r.pos)+' 還沒做完，'+(resumable()?'按「接著做」會從那裡繼續。':'重新選同一個檔案就能接著做。')),'ok');
+}
+// 選好檔案後：這個檔案轉過就直接打開那一份，沒轉過就清空畫面（舊的都在紀錄裡）
+function pickRec(f){
+  const r=sameSig(rec,f)?rec:hist.find(x=>sameSig(x,f));
+  if(r){openRec(r,true);if(r.done)setTStatus('這個檔案轉過逐字稿了，內容在下面。','ok');return;}
+  flushSave();rec=null;renderT();paintHist();setTBar(0);$('teta').textContent='';setTStatus('按「產生逐字稿」開始。');
+}
+
+/* ---------- 按鈕狀態 ---------- */
+function resumable(){ // 能不能接著做：選了同一個檔案，或檔案在檔案區裡（會自動打開）
+  if(!rec||rec.done||!rec.pos||!rec.sig)return false;
+  return sameSig(rec,file)||!!(!file&&rec.area&&areaDir[rec.area]);
+}
+function ui(){
+  const b=busy||tbusy,re=!tbusy&&resumable();
+  ['arRec','arScr','file','file2'].forEach(i=>$(i).disabled=b);
+  ['tStart','tEnd'].forEach(i=>$(i).disabled=b);
+  ['setStart','setEnd'].forEach(i=>$(i).disabled=b||!file);
+  $('go').disabled=!file||busy;
+  const t=$('tgo'),r=$('tresume');
+  r.hidden=!re;if(re)r.textContent='從 '+fmtTs(rec.pos)+' 接著做';
+  t.hidden=tbusy||(re&&!file);t.disabled=!file;t.className=re||(sameSig(rec,file)&&hasText(rec))?'':'primary big';
+  t.textContent=re?'從頭重做（做到一半的會留在紀錄裡）':sameSig(rec,file)&&hasText(rec)?'重新產生逐字稿':'產生逐字稿';
+  $('tstop').hidden=!tbusy;$('tstop').disabled=stopFlag;
+  ['lang','model','enhAsr'].forEach(i=>$(i).disabled=tbusy);
+  $('ttext').readOnly=tbusy;
+  gpuUI();
+}
+function gpuUI(){
+  const c=cfgGet($('model').value),show=!!(navigator.gpu&&c&&c.device==='wasm');
+  $('gpuRow').hidden=!show;$('gpuRetry').disabled=tbusy;
+  if(show)$('gpuTxt').textContent='這支手機目前用「一般模式」辨識，會用到 '+cores()+' 個核心（之前 GPU 加速卡住或失敗過）。';
+}
+
+/* ---------- 辨識 ---------- */
+// Whisper 在沒有人聲時常會「幻聽」出這類字，過濾掉
+function isHallucination(t){
+  if(isBracketOnly(t))return true;
+  const x=t.replace(/[\s。，、.!！?？…]+/g,'');
+  return /^[\(（\[【]?(字幕|中文字幕|字幕由.*|字幕志願者.*|請不吝點贊.*|請訂閱.*|訂閱.*|謝謝觀看|感謝觀看|謝謝收看|謝謝大家|謝謝|明鏡與點點欄目|Amaraorg.*|Thankyouforwatching|Thanksforwatching|Subscribe.*)[\)）\]】]?$/i.test(x);
+}
+// 重複字串（例如「便便便便…」）壓縮成最多 3 次
+function collapseRepeats(t){return t.replace(/(.{1,6}?)\1{3,}/g,'$1$1$1');}
+function isRepetitive(t){const c=collapseRepeats(t);return t.length>20&&c.length<t.length*0.6;}
+
+const ETA={q:[],ms:0,at:0};
+let runT0=0;
+const lenOf=R=>Math.max(0,(R.range[1]==null?dur:R.range[1])-R.range[0]);
+function tickUI(){ // 每秒更新「已跑多久、還要多久」
+  if(!tbusy)return;
+  let s='已跑 '+fmtTs((Date.now()-runT0)/1000);
+  if(ETA.ms){const left=(ETA.ms-(Date.now()-ETA.at))/1000;s+='　'+(left<4?'快好了':'預估還要'+fmtLeft(left));}
+  else if(phase==='asr'&&lenOf(rec))s+='　估算剩餘時間中…';
+  $('teta').textContent=s;
+}
+function etaAdd(sec,ms,left){
+  ETA.q.push([sec,ms]);if(ETA.q.length>8)ETA.q.shift();
+  if(ETA.q.length===3&&ETA.q[0][1]>ETA.q[1][1]*2)ETA.q.shift();     // 第一段含啟動時間，不算進去
+  let a=0,b=0;for(const [x,y] of ETA.q){a+=x;b+=y;}
+  ETA.ms=Math.max(1,left*b/a);ETA.at=Date.now();
+}
+// 新引擎的結果 → 一句一行：照標點斷句，太長就在逗號斷開；常用詞照清單的寫法，不再轉換
+function svLines(toks,t0,conf){
+  const out=[],glue=(a,b)=>a+(/[A-Za-z0-9]$/.test(a)&&/^[A-Za-z0-9]/.test(b)?' ':'')+b;let a=[],n=0;
+  const end=()=>{
+    let s='',run='';const flush=()=>{if(run)s=glue(s,toTW(run.replace(/▁/g,' ')));run='';};
+    for(const [p,,w] of a){if(w<0)run+=p;else{flush();s=glue(s,p);}}flush();
+    s=s.replace(/\s+/g,' ').replace(/(?<=[\u3400-\u9fff，。？！、]) | (?=[\u3400-\u9fff，。？！、])/g,'').replace(/(?<=[\u3400-\u9fff]),|,(?=[\u3400-\u9fff])/g,'，')
+      .replace(/([，。？！、])[，。、]+/g,'$1').replace(/(禮拜|星期)([1-6])(?!\d)/g,(_,x,d)=>x+'一二三四五六'[d-1]).replace(/^[，。、\s]+/,'').trim();
+    if(/[\u3400-\u9fffA-Za-z0-9]/.test(s))out.push({t:t0+a[0][1]*.06,text:collapseRepeats(s)});
+    a=[];n=0;
+  };
+  for(const x of toks){a.push(x);n+=x[0].length;if(x[2]<0&&(/[。？！?!]$/.test(x[0])||(n>30&&/[，,、]$/.test(x[0]))))end();}
+  if(a.length)end();
+  // 沒人說話的地方偶爾會冒出一個沒把握的字
+  return out.length===1&&normT(out[0].text).length<3&&conf<.75?[]:out;
+}
+async function runASR(R,f,mode,id){
+  const alive=()=>{if(id!==runId)throw new Error('ABANDONED');},sv=R.model===SV;
+  beat('load');await loadASR(R.model,mode);alive();
+  R.via=ASR.device==='webgpu'?'GPU 加速':(sv?'新引擎 ':'一般模式 ')+ASR.threads+' 核心';
+  const RATE=16000,WIN=Math.round((sv?14.2:30)*RATE),from=R.pos||R.range[0],total=()=>lenOf(R);
+  const opts={task:'transcribe',return_timestamps:true};if(R.lang)opts.language=R.lang;
+  segMax=0;segN=0;
+  const it=pcmBlocks(f,{start:from,end:R.range[1],rate:RATE,secsPerBlock:120,onExtract:()=>beat()})[Symbol.asyncIterator]();
+  // 原本的引擎：頭尾各補一小段靜音，避免第一句、最後一句的字被吃掉（新引擎不用補，補了反而比較差）
+  const PADH=sv?0:Math.round(RATE*0.6),PADT=sv?0:RATE;
+  let buf=new Float32Array(PADH),base=from-PADH/RATE,cur=0,ended=false;
+  const fill=async()=>{
+    while(!ended&&buf.length-cur<WIN){
+      beat('read');
+      const r=await it.next();alive();beat();
+      if(r.done){ended=true;const m=new Float32Array(buf.length-cur+PADT);m.set(buf.subarray(cur));base+=cur/RATE;cur=0;buf=m;break;}
+      const b=r.value,n=b.L.length;
+      let mono=new Float32Array(n);
+      if(b.R===b.L)mono.set(b.L);else for(let k=0;k<n;k++)mono[k]=(b.L[k]+b.R[k])*.5;
+      if(R.enh){setTStatus('加強人聲處理中…');await tick();mono=enhanceVoice(mono,RATE,{maxGain:1});}
+      const m=new Float32Array(buf.length-cur+n);m.set(buf.subarray(cur));m.set(mono,buf.length-cur);
+      base+=cur/RATE;cur=0;buf=m;
+    }
+  };
+  const run=async(x,extra)=>{const c=x.slice(),s0=Date.now();beat('asr');
+    const r=await asrCall(sv?{t:'run',x:c,terms}:{t:'run',x:c,opts:extra?{...opts,...extra}:opts},[c.buffer]);alive();
+    segMax=Math.max(segMax,Date.now()-s0);segN++;wasAway=false;beat();return r;};
+  const say=()=>{const d=Math.max(0,R.pos?R.pos-R.range[0]:0),t=total();
+    setTBar(t?Math.min(1,d/t):0);setTStatus('辨識中… '+fmtTs(d)+(t?' / '+fmtTs(t):'')+'（'+R.via+'）');};
+  try{
+    say();
+    while(!stopFlag){
+      await fill();alive();
+      const avail=buf.length-cur;
+      if(avail<RATE*(sv?.12:.5))break;
+      let n=Math.min(WIN,avail),gap=9;const isLast=ended&&cur+n>=buf.length;
+      if(sv&&!isLast)[n,gap]=quietCut(buf.subarray(cur,cur+n));          // 新引擎：在停頓的地方切
+      const seg=buf.subarray(cur,cur+n),t0=base+cur/RATE,s0=Date.now();
+      let e=0,pk=0;for(let i=0;i<n;i++){const v=seg[i];e+=v*v;const a=v<0?-v:v;if(a>pk)pk=a;}
+      const rms=Math.sqrt(e/n);
+      let adv=n,heard=false;
+      if(sv?rms>0.0006:rms>0.002){
+        let g=Math.min(20,0.08/rms,0.95/(pk||1));if(g<1)g=1;   // 小聲的錄音自動放大
+        const x=g>1.05?seg.map(v=>v*g):seg;heard=true;
+        let r=await run(x);
+        if(sv){
+          const q=isLast?null:lastStop(r.toks,seg),k=q?r.toks.slice(0,q.keep):r.toks,z=k[k.length-1],go=!q&&gap<.4&&z&&z[0]==='。';
+          if(q)adv=q.n;if(go)z[0]='，';                                      // 切在句子中間：不加句號
+          const ls=svLines(k,t0,r.conf);if(go&&ls.length)ls[ls.length-1].go=1;
+          R.lines.push(...ls);R.fixed=(R.fixed||0)+k.filter(x=>x[3]).length;
+        }
+        else{
+          if(isRepetitive(r.text||'')){const r2=await run(x,{repetition_penalty:1.3});if(!isRepetitive(r2.text||'')||(r2.text||'').length<(r.text||'').length)r=r2;}
+          let ch=(r.chunks&&r.chunks.length)?r.chunks.filter(c=>(c.text||'').trim()):[{timestamp:[0,null],text:r.text||''}];
+          // 最後一句通常被 30 秒切斷：先不收，下一段從這句開頭重聽
+          if(!isLast&&ch.length>1){
+            const lc=ch[ch.length-1],st=lc.timestamp&&lc.timestamp[0];
+            if(st!=null&&st>5&&st<29){ch=ch.slice(0,-1);adv=Math.round(st*RATE);}
+          }
+          for(const c of ch){
+            const text=collapseRepeats(toTW((c.text||'').trim()));
+            if(!text||isHallucination(text))continue;
+            const ts=(c.timestamp&&c.timestamp[0]!=null)?c.timestamp[0]:0;
+            R.lines.push({t:Math.max(from,t0+ts),text});
+          }
+        }
+        renderT();
+      }
+      cur+=adv;R.pos=base+cur/RATE;saveRec();say();
+      if(heard&&total())etaAdd(adv/RATE,Date.now()-s0,Math.max(0,total()-(R.pos-R.range[0])));
+      if(isLast)break;
+    }
+  }finally{try{it.return&&it.return();}catch(e){}}
+}
+// 多久沒有動靜算卡住（毫秒）。一般模式本來就慢，給比較長的時間，避免誤判
+function limitMs(R){
+  if(phase!=='asr')return phase==='load'&&/large/.test(R.model)?240000:90000;
+  if(R.model===SV)return segN?Math.max(40000,segMax*5):90000;
+  if(ASR.device==='webgpu')return segN?Math.max(40000,segMax*4):120000;
+  return segN?Math.max(120000,segMax*4):/large/.test(R.model)?900000:300000;
+}
+function watchdog(id,R){ // 全程偵測，不管有沒有切出去過
+  let h,tk=Date.now();
+  const p=new Promise((_,no)=>{h=setInterval(()=>{
+    const now=Date.now();if(now-tk>12000)lastProg=now;tk=now;        // 手機剛醒來，重新計時
+    if(id!==runId||document.visibilityState!=='visible')return;
+    const idle=now-lastProg;
+    if(stopFlag){if(phase!=='asr'||now-stopAt>8000)no(new Error('STOPPED'));}
+    else if(idle>limitMs(R))no(new Error('STALL'));
+  },2000);});
+  p.catch(()=>{});return{p,stop:()=>clearInterval(h)};
+}
+async function startTranscribe(r){
+  if(!file||tbusy)return;
+  const f=file,was=[$('lang').value,$('model').value,$('enhAsr').checked];flushSave();closeArea();clearTimeout(ASR.idle);
+  if(r){
+    tS=r.range[0];tE=r.range[1];if(r.lang!=null)$('lang').value=r.lang;modeUI(r.model);r.model=$('model').value;$('enhAsr').checked=!!r.enh;
+    if(r.edoc){r.base=r.edoc;r.edoc=null;r.lines=[];}               // 自己改過的內容留著，新的接在後面
+    rec=r;
+  }else rec=newRec(f);
+  const R=rec;tbusy=true;stopFlag=false;R.done=false;wasAway=false;
+  ETA.q=[];ETA.ms=0;runT0=Date.now();$('tnote').hidden=true;setTBar(0);setTStatus('準備中…');
+  ui();updTrim();renderT();paintHist();
+  await wake();keepAlive(true);tickUI();const tk=setInterval(tickUI,1000);
+  const mode={wasm:false,one:false};let fails=0,gpuFails=0,gpuBad=0,lastPos=-1,err=null;
+  try{
+    for(;;){
+      const id=++runId,wd=watchdog(id,R);
+      try{await Promise.race([runASR(R,f,mode,id),wd.p]);break;}
+      catch(e){
+        runId++;
+        const gpu=ASR.device==='webgpu',load=phase==='load',th=ASR.threads;asrKill();
+        if(stopFlag||e.message==='STOPPED')break;
+        if(e.message==='EMPTY'&&R.pos>R.range[0])break;                 // 其實已經做到結尾
+        if(ERR[e.message]||isReadErr(e)||/^(QUOTA|BADFILE)$/.test(e.message))throw e;
+        if(NET_RE.test(e.message))throw new Error('NET');
+        if(R.pos>lastPos){fails=0;lastPos=R.pos;}
+        if(++fails>3)throw new Error(e.message==='STALL'?'STUCK':e.message);
+        let how='重新載入';
+        if(gpu&&load){mode.wasm=true;cfgSet(R.model,{device:'wasm'});how='改用一般模式';}         // GPU 載入就卡住：記住，之後不再卡在同一步
+        else if(gpu){
+          if(!wasAway)gpuBad++;
+          if(++gpuFails>=2){mode.wasm=true;how='改用一般模式';if(gpuBad>=2)cfgSet(R.model,{device:'wasm'});}
+        }else if(th>1){mode.one=true;how='改用 1 個核心';}
+        ETA.q=[];ETA.ms=0;beat('load');
+        setTStatus((e.message==='STALL'?(load?'載入模型卡住了':'辨識卡住了'):'辨識中斷了')+'，'+how+(R.pos?'，從 '+fmtTs(R.pos)+' 接著做…':'…'));
+        await sleep(600);
+      }finally{wd.stop();}
+    }
+  }catch(e){err=e;}
+  if(R.model===SV)ASR.idle=setTimeout(()=>{if(!tbusy&&ASR.key.startsWith(SV))asrKill();},60000);   // 一分鐘沒再用就把記憶體還給手機
+  if(r){$('lang').value=was[0];modeUI(was[1]);$('enhAsr').checked=was[2];}      // 接著做用的是那一份原本的設定，做完換回來
+  clearInterval(tk);tbusy=false;phase='';runId++;unwake();keepAlive(false);$('tnote').hidden=true;
+  const secs=Math.round((Date.now()-runT0)/1000),len=lenOf(R);
+  if(len)R.duration=fmtTs(len);
+  R.done=!err&&!stopFlag;stopFlag=false;
+  if(hasText(R))renderT();
+  await saveRec();
+  if(R.done&&!hasText(R)){hist=hist.filter(x=>x!==R);DB.del('hist',R.id).catch(()=>{});rec=null;paintHist();}
+  ui();updTrim();modelStatus();$('teta').textContent='';
+  const keep=R.pos?'做到 '+fmtTs(R.pos)+'，文字都保留了，按「接著做」可以繼續。':'';
+  if(err){
+    const m=err.message,x=err.detail?'（代碼：'+err.detail+'）':'',sv=R.model===SV,q=sv?'舊引擎・快速':'快速';
+    setTStatus((isReadErr(err)?'讀不到這個檔案，請重新選一次。':m==='NET'?'網路中斷，語音元件或模型沒有下載完，請確認網路後再按一次。'+(sv?'已經下載的部分會留著，從那裡接著下載。':''):
+      m==='QUOTA'?'手機的儲存空間不夠放模型，請先清出 1 GB 左右再試。':m==='BADFILE'?'下載的模型檔不完整，已經清掉，請再按一次重新下載。':m==='STUCK'?'一直卡住，先停下來了。請重新整理頁面，或把模式改成「'+q+'」。':
+      ERR[m]&&!/^(NOT_|PARSE)/.test(m)?ERR[m]:/memory|allocation/i.test(m)?'手機記憶體不夠，請關掉其他 App 再試，或把模式改成「'+q+'」。':'逐字稿失敗：'+m+'。')+x+keep,'err');
+    buzz([400]);return;
+  }
+  if(!R.done){setTBar(len?(R.pos-R.range[0])/len:0);setTStatus(R.pos?'已停止。'+keep:'已停止，還沒有辨識到文字。','ok');return;}
+  setTBar(1);buzz([250,120,250]);
+  if(!hasText(R)){setTStatus('沒有辨識到說話的聲音。如果錄音裡確實有人說話，可以把語言改成「自動判斷」再試一次。','err');return;}
+  const msg='完成！共 '+docOf(R).length+' 句。長度 '+fmtTs(len)+'，花了 '+fmtTs(secs)+'（'+R.via+'）。'+(R.fixed?'常用詞換回 '+R.fixed+' 處。':'');
+  setTStatus(msg,'ok');
+  if(gsGet()){
+    setTStatus(msg+'備份到試算表中…','ok');let t;
+    try{t=await sendSheet(R)+' ✓';}catch(e){t='自動備份沒有成功，請按「備份到試算表」再試。';}
+    if(rec===R&&!tbusy)setTStatus(msg+t,'ok');
+  }
+}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+$('tgo').onclick=()=>startTranscribe(null);
+let opening=false;
+$('tresume').onclick=async()=>{
+  const r=rec;if(!r||tbusy||opening)return;
+  if(!sameSig(r,file)){
+    opening=true;setTStatus('打開同一個檔案…');
+    try{const f=await areaFind(r.area,r.sig);rec=r;setFile(f,r.area);await metaReady();}
+    catch(e){setTStatus(e.message==='NOFILE'?'在「'+AREAS[r.area].name+'」裡找不到這個檔案，可能已經被刪除或改名。':'沒有打開成功，請再按一次並按「允許」。','err');return;}
+    finally{opening=false;}
+  }
+  startTranscribe(r);
+};
+$('tstop').onclick=()=>{stopFlag=true;stopAt=Date.now();ui();setTStatus('正在停止（最多等 10 秒）…');};
+$('model').addEventListener('change',()=>{gpuUI();modelStatus();});
+$('lang').addEventListener('change',()=>{modeUI();gpuUI();modelStatus();});
+$('gpuRetry').onclick=()=>{
+  if(tbusy)return;
+  ls.del(cfgKey($('model').value));asrKill();gpuUI();
+  setTStatus('已改回優先用 GPU 加速，下次會先試 GPU。如果又卡住，會自動改回一般模式。','ok');
+};
+
+/* ---------- 複製、分享、下載 ---------- */
+async function copyText(t,btn,done){
+  try{await navigator.clipboard.writeText(t);}
+  catch(e){const a=el('textarea',{});a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');}catch(_){}a.remove();}
+  const o=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=done;setTimeout(()=>{btn.textContent=o;},2000);
+}
+$('copy').onclick=()=>{const t=$('ttext').value;if(t)copyText(t,$('copy'),'已複製 ✓');};
+$('copyFix').onclick=()=>{const t=$('ttext').value;if(t)copyText(fixPrompt(t),$('copyFix'),'已複製 ✓ 到 ChatGPT 貼上即可');};
 function fixPrompt(txt){
   const g=$('gloss').value.trim();
   return '以下是用語音辨識自動產生的逐字稿，裡面有不少同音錯字。請幫我校正：\n'+
@@ -987,30 +1591,28 @@ function fixPrompt(txt){
     (g?'\n常用專有名詞（請優先採用）：'+g.replace(/\s*\n\s*/g,'、')+'\n':'')+
     '\n逐字稿：\n'+txt;
 }
-$('copyFix').onclick=async()=>{
-  const txt=$('ttext').value;if(!txt)return;const all=fixPrompt(txt);
-  try{await navigator.clipboard.writeText(all);}
-  catch(e){const ta=document.createElement('textarea');ta.value=all;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}
-  const b=$('copyFix');b.textContent='已複製 ✓ 到 ChatGPT 貼上即可';setTimeout(()=>b.textContent='複製＋校正指令（給 ChatGPT）',2200);
+const txtFile=()=>new File(['\ufeff'+$('ttext').value],baseName(rec)+'.txt',{type:'text/plain;charset=utf-8'});
+$('tdl').onclick=()=>{
+  if(!rec||!$('ttext').value)return;
+  const f=txtFile(),u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);setTimeout(()=>{$('tdl').textContent='已下載 ✓';},300);
+  if(!tbusy)backup(false);
 };
-$('copy').onclick=async()=>{
-  const ta=$('ttext');const txt=ta.value;if(!txt)return;
-  try{await navigator.clipboard.writeText(txt);}
-  catch(e){ta.focus();ta.select();try{document.execCommand('copy');}catch(_){}}
-  const b=$('copy');b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製全部',1600);
+$('tshare').onclick=async()=>{
+  if(!rec||!$('ttext').value)return;const f=txtFile();
+  try{if(!(navigator.canShare&&navigator.canShare({files:[f]})))throw new Error('NOSHARE');await navigator.share({files:[f],title:f.name});}
+  catch(e){if(e.name!=='AbortError')setTStatus('這支手機無法分享檔案，請改用「下載 .txt」。','err');}
 };
 
 /* ---------- Google 試算表備份 ---------- */
-const GS_KEY='audiotool_gsheet_url';
-function gsGet(){try{return localStorage.getItem(GS_KEY)||'';}catch(e){return '';}}
-function gsSet(v){try{localStorage.setItem(GS_KEY,v);}catch(e){}}
-function gsState(){const on=!!gsGet();const e=$('gsState');e.textContent=on?'已設定':'未設定';e.className='gs-state'+(on?' on':'');}
+const GS_KEY='audiotool_gsheet_url',gsGet=()=>ls.get(GS_KEY,'');
+function gsState(){const on=!!gsGet(),e=$('gsState');e.textContent=on?'已設定':'未設定';e.className='sst'+(on?' on':'');}
 function setGs(t,cls){const e=$('gsStatus');e.textContent=t;e.className='status'+(cls?' '+cls:'');}
 $('gsUrl').value=gsGet();gsState();
 $('gsSave').onclick=()=>{
   const v=$('gsUrl').value.trim();
   if(v&&!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(v)){setGs('網址格式不對，應該是 https://script.google.com/macros/s/…/exec','err');return;}
-  gsSet(v);gsState();setGs(v?'已儲存。':'已清除。','ok');
+  ls.set(GS_KEY,v);gsState();setGs(v?'已儲存。':'已清除。','ok');
 };
 $('gsTest').onclick=async()=>{
   const u=$('gsUrl').value.trim()||gsGet();if(!u){setGs('請先貼上網址。','err');return;}
@@ -1018,61 +1620,73 @@ $('gsTest').onclick=async()=>{
   try{const r=await fetch(u);const j=await r.json();setGs(j&&j.ok?'連線成功，可以備份。'+(j.version?'（試算表程式 '+j.version+'）':''):'連得到，但回應不對，請確認貼的是最新部署的網址。',j&&j.ok?'ok':'err');}
   catch(e){setGs('連不上。請確認部署時「誰可以存取」選了「所有人」，再重新部署。','err');}
 };
-let lastBackupKey='';
-async function backupToSheet(force){
-  const u=gsGet();const txt=$('ttext').value;
-  if(!txt)return;
-  if(!u){if(force){setGs('請先設定試算表網址。','err');setTStatus('還沒設定 Google 試算表（在頁面最下方設定）。','err');}else setTStatus('尚未設定 Google 試算表備份（在頁面最下方設定）。');return;}
-  const name=tFileName().replace(/\.txt$/,'');
-  const key=name+'|'+txt.length;
-  if(!force&&key===lastBackupKey)return;
-  const len=Math.max(0,(tE==null?dur:tE)-tS);
-  const m=curMeta();
-  const data={name,videoDate:m.stamp,source:m.source,duration:m.duration,
-    mode:($('lang').selectedOptions[0]||{}).text+'／'+($('model').selectedOptions[0]||{}).text,text:txt};
-  const msg=t=>{setTStatus(t,'ok');setGs(t,'ok');};
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const optText=(id,v)=>{const o=[...$(id).options].find(x=>x.value===v);return o?o.text:v;};
+async function sendSheet(r){
+  const name=baseName(r),text=r===rec?$('ttext').value:docText(r,true);
+  const body=JSON.stringify({name,videoDate:r.stamp,source:r.source,duration:r.duration,text,
+    mode:optText('lang',r.lang)+'／'+modeName(r.model)+'／'+(r.enh?'加強人聲':'原音')+(r.via?'／'+r.via:'')});
+  const opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body};
+  let msg;
+  try{const j=await(await fetch(gsGet(),opt)).json();if(!j.ok)throw new Error(j.error||'回應錯誤');msg=j.updated?'已更新 Google 試算表備份':'已備份到 Google 試算表';}
+  catch(e){await fetch(gsGet(),{...opt,mode:'no-cors'});msg='已送出 Google 試算表備份（無法確認結果，請到試算表看一下）';}
+  r.sent=hash(name+'|'+text);saveRec();return msg;
+}
+async function backup(force){
+  if(!hasText(rec)||!$('ttext').value){if(force)setGs('目前沒有逐字稿可以備份。','err');return;}
+  if(!gsGet()){setTStatus('還沒設定 Google 試算表備份（在頁面最下面設定）。',force?'err':'');if(force){$('gsBox').open=true;setGs('請先設定試算表網址。','err');}return;}
+  const r=rec;if(!force&&r.sent===hash(baseName(r)+'|'+$('ttext').value))return;     // 內容沒變就不重複送
   if(force)setTStatus('備份中…');
+  try{const t=await sendSheet(r)+' ✓';setTStatus(t,'ok');setGs(t,'ok');}
+  catch(e){setTStatus('Google 試算表備份失敗，請檢查網路或設定。','err');setGs('備份失敗：'+(e.message||e),'err');}
+}
+$('tsheet').onclick=()=>backup(true);$('gsNow').onclick=()=>backup(true);
+
+/* ---------- 模型狀態 ---------- */
+async function svHave(){ // 新引擎下載了多少（0～1）
   try{
-    const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
-    const j=await r.json();
-    if(!j.ok)throw new Error(j.error||'回應錯誤');
-    lastBackupKey=key;msg(j.updated?'已更新 Google 試算表備份 ✓':'已備份到 Google 試算表 ✓');
-  }catch(e){
-    try{await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
-      lastBackupKey=key;msg('已送出 Google 試算表備份（無法確認結果，請到試算表看一下）');}
-    catch(e2){setTStatus('Google 試算表備份失敗，請檢查網路或設定。','err');setGs('備份失敗：'+(e.message||e),'err');}
-  }
+    const rq=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}),q=indexedDB.open(SV_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore('f');
+    const d=await rq(q);let n=0,all=true;
+    for(const f of SV_FILES){const m=await rq(d.transaction('f').objectStore('f').get(f.n)),ok=m&&m.s===f.s;n+=ok?m.have:0;all=all&&!!ok&&m.done;}
+    d.close();return all?1:Math.min(.99,n/SV_SIZE);
+  }catch(e){return 0;}
 }
-$('gsNow').onclick=()=>backupToSheet(true);
-updTrim();
-restoreLast();
-/* 請 Chrome 把模型永久保存，不要因為空間管理自動清掉 */
 async function modelStatus(){
-  let persisted=false,mb=0,has={};
-  try{persisted=await navigator.storage.persisted();if(!persisted)persisted=await navigator.storage.persist();}catch(e){}
-  try{const c=await caches.open('transformers-cache');for(const r of await c.keys()){
-      const m=r.url.match(/onnx-community\/(whisper-[\w.-]+?)\//);if(m&&/\.onnx/.test(r.url))has[m[1]]=1;}}catch(e){}
-  try{const est=await navigator.storage.estimate();mb=Math.round((est.usage||0)/1048576);}catch(e){}
-  const names={'whisper-small':'準確','whisper-base':'快速','whisper-large-v3-turbo':'最準確'};
-  const list=Object.keys(has).map(k=>names[k]||k);
-  $('mstat').textContent='模型：'+(list.length?'已存在手機（'+list.join('、')+'）':'尚未下載')+'　已用空間 '+mb+' MB　'+(persisted?'永久保存 ✓':'未設永久保存（Chrome 可能在空間不足時清掉）');
+  let keep=false,mb=0;const has=new Set(),sv=await svHave();
+  try{keep=await navigator.storage.persisted()||await navigator.storage.persist();}catch(e){}
+  try{for(const r of await(await caches.open('transformers-cache')).keys()){
+    const m=r.url.match(/onnx-community\/(whisper-[\w.-]+?)\/.*\/encoder_model(\w*)\.onnx$/);if(m)has.add(m[1]+(m[2]==='_quantized'?'|一般':'|GPU'));}}catch(e){}
+  try{mb=Math.round(((await navigator.storage.estimate()).usage||0)/1048576);}catch(e){}
+  const nm={'whisper-small':'準確','whisper-base':'快速','whisper-large-v3-turbo':'最準確'},cur=$('model').value.split('/')[1];
+  const need=$('model').value===SV?(sv===1?'':sv>.01?'新引擎下載到 '+Math.floor(sv*100)+'%，按「產生逐字稿」會接著下載。':'第一次使用新引擎要下載約 '+Math.round(SV_SIZE/1048576)+' MB，建議用 Wi-Fi；之後不用網路。')
+    :[...has].some(k=>k.startsWith(cur+'|'))?'':'第一次使用要下載模型（準確約 400 MB、快速約 80 MB、最準確約 1.4 GB），建議用 Wi-Fi。';
+  const names=[...(sv===1?['中文新引擎']:[]),...[...has].map(k=>{const [a,b]=k.split('|');return(nm[a]||a)+'（'+b+'版）';})];
+  $('mstat').textContent=need+(names.length?'手機裡的模型：'+names.join('、')+'，共 '+mb+' MB'+(keep?'，永久保存 ✓':'，Chrome 可能在空間不足時清掉')+'。':'');
 }
-modelStatus();
-/* v1.3.3：重試 GPU 加速（清掉「這支手機改用一般模式」的記錄） */
-function gpuUI(){
-  let c=null;try{c=JSON.parse(localStorage.getItem('audiotool_asrcfg_'+$('model').value)||'null');}catch(e){}
-  const show=!!(navigator.gpu&&c&&c.device==='wasm');
-  const r=$('gpuRow');r.hidden=!show;r.style.display=show?'flex':'none';$('gpuRetry').disabled=tbusy;
+
+/* ---------- 啟動 ---------- */
+$('enh').checked=ls.get('audiotool_enh','1')==='1';
+$('enh').addEventListener('change',()=>ls.set('audiotool_enh',$('enh').checked?'1':'0'));
+$('enhAsr').checked=ls.get('audiotool_enh_asr','0')==='1';
+$('enhAsr').addEventListener('change',()=>ls.set('audiotool_enh_asr',$('enhAsr').checked?'1':'0'));
+// 記住「擷取範圍」「擷取音檔」有沒有打開
+['rangeBox','audBox'].forEach(id=>{const k='audiotool_open_'+id;$(id).open=ls.get(k,'')==='1';$(id).addEventListener('toggle',()=>ls.set(k,$(id).open?'1':''));});
+ui();updTrim();paintHist();modelStatus();
+(async()=>{
+  for(const k in AREAS)try{areaDir[k]=await DB.get('dirs',k);}catch(e){}
+  try{await loadHist();}catch(e){}
+  paintHist();
+  if(!rec&&!file&&hist.length)openRec(hist.reduce((a,b)=>b.savedAt>a.savedAt?b:a),false);
+})();
+if('serviceWorker' in navigator){
+  // 剛換到新版 sw.js 時自動重新整理一次，一般模式才能用多個核心；已經在操作就等下次打開
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    const used=navigator.userActivation&&navigator.userActivation.hasBeenActive;
+    try{if(self.crossOriginIsolated||used||file||busy||tbusy||sessionStorage.getItem('audiotool_iso'))return;sessionStorage.setItem('audiotool_iso','1');}catch(e){return;}
+    location.reload();
+  });
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
-$('model').addEventListener('change',gpuUI);
-$('gpuRetry').onclick=()=>{
-  if(tbusy)return;
-  try{localStorage.removeItem('audiotool_asrcfg_'+$('model').value);}catch(e){}
-  asr=null;asrKey='';gpuUI();
-  setTStatus('已改回優先用 GPU 加速。下次按「產生逐字稿」會先試 GPU；如果又卡在「模型準備中」，90 秒後會自動改回一般模式。','ok');
-};
-gpuUI();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
