@@ -113,7 +113,19 @@ details>.in{padding-top:10px}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .row3>*{font-size:15.5px;padding:6px 4px;line-height:1.3}
 input[type=text],input[type=url]:not(.time),select{min-height:48px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 10px;width:100%}
-#gloss{min-height:170px} #gsUrl{font:500 14.5px var(--f-mono)} #tname{font:500 16px var(--f-body)}
+#gloss{min-height:170px}
+.imp{display:flex;flex-direction:column;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.imp:empty{display:none}
+.prow{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.prow .pw{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.prow .pw input{min-height:44px;font:700 16px var(--f-body);padding:4px 8px}
+.prow .pw b{color:var(--sub)}
+.prow .pc{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.prow .pc .check{font-size:15px;min-height:32px;gap:7px}
+.prow .pc .check input{width:20px;height:20px}
+.prow .pn{font-size:14px;color:var(--sub);line-height:1.45}
+.prow .pn.warn{color:var(--bad)}
+ #gsUrl{font:500 14.5px var(--f-mono)} #tname{font:500 16px var(--f-body)}
 select{font:700 16px var(--f-body)}
 .check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;cursor:pointer;min-height:36px}
 .check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
@@ -207,6 +219,14 @@ footer{color:var(--sub);font-size:14.5px;line-height:1.6}
   <details class="step" id="glossBox">
     <summary>常用詞清單<span class="sst" id="glossSt"></span></summary>
     <div class="in">
+      <p class="hint">貼上或選一張錯字的截圖（例如 ChatGPT 列的「逐字稿內容／正確內容」表），App 會讀出錯字和正確寫法，勾選後一次加進這裡和「錯字對照表」。</p>
+      <div class="row">
+        <button id="impPaste">貼上截圖</button>
+        <button id="impPick">選截圖</button>
+      </div>
+      <input type="file" id="impFile" accept="image/*" hidden>
+      <div class="status" id="impMsg"></div>
+      <div class="imp" id="impList"></div>
       <p class="hint">人名、站別、術語，一行一個，或用「、」隔開。中文新引擎會拿清單去比對聲音，把聽錯的換回來；「複製＋校正指令」也會一起給 ChatGPT。</p>
       <textarea class="sm" id="gloss" aria-label="常用詞清單" spellcheck="false" placeholder="例如：測包站、外檢機、CAPEX、lead time"></textarea>
       <p class="hint">改了會自動存好，下次產生逐字稿時生效。只放真的常講的詞，三個字以上最準；太多、太短的詞偶爾會換錯。清單只存在這支手機。</p>
@@ -216,7 +236,7 @@ footer{color:var(--sub);font-size:14.5px;line-height:1.6}
   <details class="step" id="fixBox">
     <summary>錯字對照表<span class="sst" id="fixSt"></span></summary>
     <div class="in">
-      <p class="hint">辨識完自動替換。一行一條，寫成「錯字=正確字」；有好幾種錯法就用「、」隔開。太短的詞會誤改，例如「車包」會改到「汽車包含」，寫「車包站」比較安全。</p>
+      <p class="hint">辨識完自動替換。一行一條，寫成「錯字=正確字」；有好幾種錯法就用「、」隔開。太短的詞會誤改，例如「車包」會改到「汽車包含」，寫「車包站」比較安全。也可以在「常用詞清單」用截圖一次加進來。</p>
       <textarea class="sm" id="fixTab" aria-label="錯字對照表" spellcheck="false"></textarea>
       <div class="status" id="fixMsg"></div>
     </div>
@@ -283,13 +303,15 @@ footer{color:var(--sub);font-size:14.5px;line-height:1.6}
 <script>window.OpenCCs=window.OpenCC;delete window.OpenCC;</script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js"></script>
 <script>
-const VERSION='v1.5.0';
+const VERSION='v1.6.0';
 const TF_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
 // 中文新引擎 SenseVoiceSmall（FunAudioLLM，ONNX 版由 k2-fsa/sherpa-onnx 轉出）：檔名、網址（可多個備援）、大小、核對碼
 const SV='sensevoice',SV_DB='audiotool-engine',SV_HF='https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main/';
 const SV_ORT=n=>['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/'+n,'https://unpkg.com/onnxruntime-web@1.23.2/dist/'+n];
 const SV_FILES=[{n:'js',u:SV_ORT('ort.wasm.min.mjs'),s:49856},{n:'mjs',u:SV_ORT('ort-wasm-simd-threaded.mjs'),s:20321},{n:'wasm',u:SV_ORT('ort-wasm-simd-threaded.wasm'),s:11905541},
   {n:'tok',u:[SV_HF+'tokens.txt'],s:315894,any:1},{n:'model',u:[SV_HF+'model.int8.onnx'],s:239233841,h:'c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51'}];
+// 讀截圖文字（Tesseract.js；中文繁體＋英文，第一次約下載 6 MB）
+const OCR_JS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/',OCR_CORE='https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1';
 const SV_SIZE=SV_FILES.reduce((a,f)=>a+f.s,0);
 // 模型的聲音特徵平均值和縮放（80 個頻帶）
 const SV_NEG='df0EwVadCcHX2hnBp/kmwR9oM8EfIj7Bg8xFwWYxSsHaG07BYkpNwalBTsF7Tk/BfilTweV+VsGr21fBpN9YwfnmWMFwTljB6uxawbiGWMG0vFbBqXtawTQdWMFIClzBP0ZcwTv8XcGLslvBE0RbwcD4WMHejljBgMhYwRn/WMFagVnBcu1ZwY1FWsHTk1rB7AZawdhTWcGSLlnBGJVXwXZ9WMFWvFfBfMRZwcRaWsGGclvBYKtcwY1/XsHlfmDBreliwbC9ZcE+v2fBpaBpwWhLa8GCVm3BUb1uwXoZcMHM0XDBwX9wwTDYb8GxxG7BiOhtwQY7bcFVwWzBMU5swb5qa8HozWnBeEVowaTCZsEm02XBRt9kwa20Y8EZLWPBSqliwfyAYsE+rmHBQuxfwdy6XMHDZFbBXW1Mwa5kO8E=',SV_INV='e4MfPg4xHj5TZxw+SIQbPp83Gj70fxg+u5gWPtYtFD7tExM+RdITPlqrFD4RAhU+1cQUPpsKFD6iXxM+ZAgTPloMEz7IVBM+a6sTPpNcFD6O9xQ+rigVPkfHFT6lQhY+k84WPjs1Fz4/pRc+VO8XPhN1GD7G8hg+Q00ZPomjGT4L5hk+3yYaPoRLGj7GUxo+rTYaPlYoGj5DNRo+zW4aPnKUGj6O3ho+/BgbPiRCGz4fQRs+hjEbPu0hGz75Bxs+N+QaPquzGj5erxo+C6saPu6zGj5dvho+/9EaPsalGj5/bBo+3zMaPiv1GT7P1xk+2cYZPpOtGT5Omxk+45MZPouoGT5H3xk+jBQaPnQlGj7pKRo+RSUaPqsJGj6D2Rk+DpEZPg1OGT6kDRk+xuQYPvTzGD6pIxk+u5IZPqyWGj4=';
@@ -1245,14 +1267,15 @@ function buildFix(){
 function fixText(s,cnt){return fixRe?s.replace(fixRe,(...a)=>{const i=a.slice(1,1+fixTo.length).findIndex(x=>x!==undefined);if(cnt)cnt.n++;return fixTo[i];}):s;}
 $('fixTab').value=ls.get('audiotool_fixtab','KBase、K base、KB4=CAPEX\n車包站=測包站\n側包=測包');buildFix();
 $('fixTab').addEventListener('input',()=>ls.set('audiotool_fixtab',$('fixTab').value));
-$('fixTab').addEventListener('change',()=>{
+function applyFix(){ // 錯字表改了：馬上套用到目前這份逐字稿，傳回換了幾處（沒有逐字稿時傳回 -1）
   buildFix();const c={n:0};
-  if(hasText(rec)&&!tbusy){
-    const f=a=>a&&a.map(l=>({ts:l.ts,text:fixText(l.text,c)}));
-    if(rec.edoc)rec.edoc=f(rec.edoc);else{rec.base=f(rec.base);displayLines(rec.lines).forEach(l=>fixText(l.text,c));}
-    renderT();saveSoon();
-  }
-  const m=$('fixMsg');m.className='status ok';m.textContent='已存好。'+(hasText(rec)&&!tbusy?'目前這份逐字稿套用了 '+c.n+' 處。':'');
+  if(!hasText(rec)||tbusy)return -1;
+  const f=a=>a&&a.map(l=>({ts:l.ts,text:fixText(l.text,c)}));
+  if(rec.edoc)rec.edoc=f(rec.edoc);else{rec.base=f(rec.base);displayLines(rec.lines).forEach(l=>fixText(l.text,c));}
+  renderT();saveSoon();return c.n;
+}
+$('fixTab').addEventListener('change',()=>{
+  const n=applyFix(),m=$('fixMsg');m.className='status ok';m.textContent='已存好。'+(n>=0?'目前這份逐字稿套用了 '+n+' 處。':'');
 });
 
 /* ---------- 模式選單：新引擎只給中文用 ---------- */
@@ -1678,6 +1701,146 @@ ui();updTrim();paintHist();modelStatus();
   paintHist();
   if(!rec&&!file&&hist.length)openRec(hist.reduce((a,b)=>b.savedAt>a.savedAt?b:a),false);
 })();
+/* ---------- 從截圖加入錯字 ---------- */
+const joinW=a=>a.reduce((s,w)=>s+(/[A-Za-z0-9]$/.test(s)&&/^[A-Za-z0-9]/.test(w)?' ':'')+w,'');
+const tidy=s=>s.replace(/\s*[\/／]\s*/g,'／').replace(/^[\s。，、,.:：;；|｜•·\-–—]+|[\s。，、,.:：;；|｜•·\-–—]+$/g,'').trim();
+const HEAD=/逐字稿|原文|辨識|錯誤|錯字|正確|推測|修正|建議|應為|內容/;
+// 文字辨識的結果（每行有每個字的位置）→ 兩欄的「錯 → 對」
+function pairsFromLines(L,W){
+  const near=(a,b,t)=>Math.abs(a-b)<W*t,cand=[];
+  for(const l of L){const w=l.w;for(let i=1;i<w.length;i++)if(w[i].x0-w[i-1].x1>W*.05)cand.push({x:w[i].x0,l:w[0].x0});}
+  let col=null,best=1;for(const c of cand){if(c.x>W*.7)continue;const n=cand.filter(d=>near(d.x,c.x,.04)&&near(d.l,c.l,.05)).length;if(n>best){best=n;col=c;}}
+  if(!col)return arrowRows(L,W);
+  // 表格是連續的幾行：中間夾了別的文字就算另一段，取最長的一段；有表頭就從表頭下一行開始
+  const runs=[];let cur=[];
+  for(const l of L){
+    const w=l.w;let k=-1;
+    if(w.length>=2&&near(w[0].x0,col.l,.05))for(let i=1;i<w.length;i++)if(near(w[i].x0,col.x,.04)&&w[i].x0-w[i-1].x1>W*.025){k=i;break;}
+    if(k<0){if(cur.length)runs.push(cur);cur=[];continue;}
+    cur.push([tidy(joinW(w.slice(0,k).map(x=>x.t))),tidy(joinW(w.slice(k).map(x=>x.t)))]);
+  }
+  if(cur.length)runs.push(cur);
+  const ok=([x,y])=>/[\u3400-\u9fffA-Za-z0-9]/.test(x)&&/[\u3400-\u9fffA-Za-z0-9]/.test(y);
+  const cut=r=>{const h=r.findIndex(([x,y])=>HEAD.test(x)&&HEAD.test(y)),q=(h>=0?r.slice(h+1):r).filter(ok);return h>=0||q.length>=3?q:[];};   // 沒有表頭至少要 3 行，免得把畫面上的其他東西當成表格
+  return runs.map(cut).sort((a,b)=>b.length-a.length)[0]||arrowRows(L,W);
+}
+// 一行一個「錯 → 對」：箭頭常被讀成「一」「—」，看它是不是在好幾行的同一個位置
+const SEP=/^(→|->|—>|=>|⇒|➜|＞|>|—|–|-|一|=|＝)$/;
+function arrowRows(L,W){
+  const c=[];for(const l of L)l.w.forEach((w,i)=>{if(i>0&&i<l.w.length-1&&SEP.test(w.t))c.push(w.x0);});
+  let x=null,best=1;for(const a of c){const n=c.filter(b=>Math.abs(a-b)<W*.03).length;if(n>best){best=n;x=a;}}
+  if(x==null)return[];
+  const out=[];
+  for(const l of L){const i=l.w.findIndex((w,k)=>k>0&&k<l.w.length-1&&SEP.test(w.t)&&Math.abs(w.x0-x)<W*.03);if(i>0)out.push([tidy(joinW(l.w.slice(0,i).map(z=>z.t))),tidy(joinW(l.w.slice(i+1).map(z=>z.t)))]);}
+  return out;
+}
+// 複製來的文字：表格（Tab、｜）或「錯 → 對」「錯=對」
+function pairsFromText(s,ocr){
+  const out=[];
+  for(const ln of s.split(/\r?\n/)){
+    if(/^\s*\|?\s*:?-{2,}/.test(ln))continue;
+    const c=ln.split(ocr?/\s*(?:→|->|—>|=>|⇒|➜|—|＝|=)\s*/:/\t|\s*(?:→|->|—>|=>|⇒|➜|＝|=|｜|\|)\s*| {2,}/).map(tidy).filter(x=>x);
+    if(c.length>=2)out.push([c[0],c[1]]);
+  }
+  return out;
+}
+function cleanPairs(a){
+  const seen=new Set(),out=[];
+  for(const [x,y] of a){
+    if(!x||!y||x===y||x.length>30||y.length>30||!/[\u3400-\u9fffA-Za-z0-9]/.test(x)||!/[\u3400-\u9fffA-Za-z0-9]/.test(y))continue;
+    if(HEAD.test(x)&&HEAD.test(y))continue;                      // 表頭
+    const k=x+'='+y;if(seen.has(k))continue;seen.add(k);out.push([x,y]);
+  }
+  return out;
+}
+let ocrJob=null;
+function loadScript(u){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('NET'));document.head.append(s);});}
+async function readImage(blob){
+  const m=$('impMsg');m.className='status';m.textContent='讀取截圖中…（第一次要下載約 6 MB）';
+  await loadScript(OCR_JS+'tesseract.min.js');
+  // 圖太大先縮小，手機比較不會吃不消
+  const bm=await createImageBitmap(blob),sc=Math.min(1,2400/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);bm.close&&bm.close();
+  const w=await Tesseract.createWorker(['chi_tra','eng'],1,{workerPath:OCR_JS+'worker.min.js',corePath:OCR_CORE});
+  try{
+    m.textContent='讀取截圖中…';
+    const r=await w.recognize(cv,{},{blocks:true}),L=[];
+    for(const b of r.data.blocks||[])for(const p of b.paragraphs)for(const l of p.lines)L.push({y:l.bbox.y0,w:l.words.map(x=>({t:x.text.trim(),x0:x.bbox.x0,x1:x.bbox.x1})).filter(x=>x.t)});
+    L.sort((a,b)=>a.y-b.y);let a=cleanPairs(pairsFromLines(L,cv.width));
+    if(!a.length)a=cleanPairs(pairsFromText(L.map(l=>joinW(l.w.map(x=>x.t))).join('\n'),true));
+    return a;
+  }finally{w.terminate();}
+}
+function showPairs(a){
+  const m=$('impMsg'),box=$('impList');box.replaceChildren();
+  if(!a.length){m.className='status err';m.textContent='截圖裡找不到「錯字 → 正確」的對照。請截兩欄的表格，或每行寫成「錯字=正確」。';return;}
+  const have=new Set(terms.map(t=>t.w)),keys=new Set();
+  for(const ln of $('fixTab').value.split('\n')){const q=ln.match(/^(.+?)\s*(?:=>|->|→|＝|=)/);if(q)q[1].split(/[、,，]/).forEach(x=>keys.add(x.trim()));}
+  const rows=a.map(([x,y])=>{
+    const ix=el('input',{type:'text',value:x,'aria-label':'錯字'}),iy=el('input',{type:'text',value:y,'aria-label':'正確'});
+    const cg=el('input',{type:'checkbox'}),cf=el('input',{type:'checkbox'}),note=el('div',{class:'pn'});
+    const judge=first=>{
+      const a=ix.value.trim(),b=iy.value.trim(),two=/／/.test(b),short=/^[\u3400-\u9fff]{1,2}$/.test(a),num=/\d/.test(b);
+      if(first){cg.checked=!two&&!num&&!have.has(b);cf.checked=!two&&!short&&!keys.has(a);}
+      note.className='pn'+(two?' warn':'');
+      note.textContent=two?'正確的有兩種寫法，請改成一個再勾選。':!a||!b?'錯字和正確都要填。':
+        [have.has(b)?'常用詞已經有了':num?'有數字的不適合放常用詞':'',keys.has(a)?'錯字表已經有了':short?'錯字只有 '+a.length+' 個字，放錯字表可能換到別的地方，確定再勾':''].filter(z=>z).join('；');
+    };
+    iy.oninput=ix.oninput=()=>{judge(false);if(!/／/.test(iy.value)&&iy.value.trim()&&!cg.checked&&!cf.checked&&!/\d/.test(iy.value))cg.checked=true;};
+    judge(true);
+    box.append(el('div',{class:'prow'},el('div',{class:'pw'},ix,el('b',{},'→'),iy),
+      el('div',{class:'pc'},el('label',{class:'check'},cg,'常用詞'),el('label',{class:'check'},cf,'錯字表')),note));
+    return{ix,iy,cg,cf};
+  });
+  const go=el('button',{class:'primary'},'加入勾選的'),no=el('button',{},'取消');
+  no.onclick=()=>{box.replaceChildren();m.textContent='';};
+  go.onclick=()=>{
+    let ng=0,nf=0;const gl=[],fx=$('fixTab').value.split('\n').filter(z=>z.trim());
+    for(const r of rows){
+      const x=r.ix.value.trim().replace(/[=＝]/g,''),y=r.iy.value.trim().replace(/[=＝、]/g,'');if(!x||!y||/／/.test(y))continue;
+      if(r.cg.checked&&!terms.some(t=>t.w===y)&&!gl.includes(y)){gl.push(y);ng++;}
+      if(r.cf.checked&&x!==y){
+        const i=fx.findIndex(l=>{const q=l.match(/^(.+?)\s*(?:=>|->|→|＝|=)\s*(.+?)\s*$/);return q&&q[2]===y;}),dup=fx.some(l=>{const q=l.match(/^(.+?)\s*(?:=>|->|→|＝|=)/);return q&&q[1].split(/[、,，]/).some(z=>z.trim()===x);});
+        if(dup)continue;
+        if(i>=0)fx[i]=fx[i].replace(/\s*(=>|->|→|＝|=)/,'、'+x+'$1');else fx.push(x+'='+y);nf++;
+      }
+    }
+    if(!ng&&!nf){m.className='status err';m.textContent='沒有勾選要加入的，或都已經有了。';return;}
+    if(ng){const g=$('gloss').value.replace(/[\s、,，]+$/,'');$('gloss').value=(g?g+'、':'')+gl.join('、');ls.set('audiotool_gloss',$('gloss').value);buildTerms();}
+    let n=-1;if(nf){$('fixTab').value=fx.join('\n');ls.set('audiotool_fixtab',$('fixTab').value);n=applyFix();}
+    box.replaceChildren();m.className='status ok';
+    m.textContent='已加入：常用詞 '+ng+' 個、錯字表 '+nf+' 條。'+(n>0?'錯字表已經套用到目前的逐字稿（'+n+' 處）。':'')+(ng?'常用詞要重新產生逐字稿才會用上。':'');
+  };
+  box.append(el('div',{class:'row'},go,no));
+  m.className='status ok';m.textContent='讀到 '+a.length+' 組，請看一下，可以直接修改再加入：';
+}
+async function importFrom(get){
+  if(ocrJob)return;const m=$('impMsg');$('impList').replaceChildren();m.className='status';m.textContent='讀取中…';
+  ocrJob=(async()=>{
+    try{const r=await get();if(r)showPairs(r);}
+    catch(e){
+      m.className='status err';
+      m.textContent=e.message==='NET'?'網路不通，讀截圖的元件沒有下載到，請連上網路再試。':e.message==='EMPTY'?'剪貼簿裡沒有圖片或文字。請先在截圖上按「複製」，或改用「選截圖」。':
+        e.name==='NotAllowedError'?'沒有允許讀取剪貼簿。請在跳出的詢問按「允許」，或改用「選截圖」。':/memory|allocation/i.test(e.message)?'手機記憶體不夠，請把截圖裁小一點再試。':'讀不到這張截圖：'+e.message;
+    }finally{ocrJob=null;}
+  })();
+}
+$('impPick').onclick=()=>$('impFile').click();
+$('impFile').onchange=()=>{const f=$('impFile').files[0];$('impFile').value='';if(f)importFrom(()=>readImage(f));};
+$('impPaste').onclick=()=>importFrom(async()=>{
+  if(!navigator.clipboard||!navigator.clipboard.read){const t=navigator.clipboard&&await navigator.clipboard.readText();if(t)return cleanPairs(pairsFromText(t));throw new Error('EMPTY');}
+  const it=await navigator.clipboard.read();
+  for(const i of it){const ty=i.types.find(t=>t.startsWith('image/'));if(ty)return readImage(await i.getType(ty));}
+  for(const i of it)if(i.types.includes('text/plain')){const t=await(await i.getType('text/plain')).text();if(t.trim())return cleanPairs(pairsFromText(t));}
+  throw new Error('EMPTY');
+});
+// 也可以在這一區直接貼上（長按 → 貼上）
+$('glossBox').addEventListener('paste',e=>{
+  if(e.target===$('gloss'))return;
+  const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>x.type.startsWith('image/'));
+  if(f){e.preventDefault();importFrom(()=>readImage(f));}
+});
+
 if('serviceWorker' in navigator){
   // 剛換到新版 sw.js 時自動重新整理一次，一般模式才能用多個核心；已經在操作就等下次打開
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
